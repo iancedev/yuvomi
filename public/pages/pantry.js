@@ -55,6 +55,15 @@ import {
   pantryStockStatus,
 } from '/utils/pantry-status.js';
 import { reloadAfterSave } from '/utils/reload-after-save.js';
+import {
+  canScanPantry,
+  scannerButtonLabel,
+  launchScanner,
+  consumeScannerResult,
+  authorizeScannerResult,
+  nativePrefill,
+  rememberScannerResult,
+} from '/utils/pantry-scanner.js';
 
 let _container = null;
 /** Handle des geteilten Suchfelds (setValue/clear), gesetzt in render(). */
@@ -482,7 +491,7 @@ function productEntries(matching) {
 // Render
 // --------------------------------------------------------
 
-export async function render(container) {
+export async function render(container, { user, signal } = {}) {
   _container = container;
   state.todayKey = todayKey();
   // Frische Seite: die Chip-Leiste darf beim ersten Zeichnen wieder scrollen.
@@ -539,6 +548,9 @@ export async function render(container) {
       className: 'pantry-search page-toolbar__center page-search--field',
     })}
     ${readOnly() ? '' : `<div class="page-toolbar__actions">
+      ${canScanPantry(user) ? `<button type="button" class="btn btn--secondary btn--icon page-tools-btn" data-action="scan-barcode" title="${esc(scannerButtonLabel())}" aria-label="${esc(scannerButtonLabel())}">
+        <i data-lucide="scan-barcode" aria-hidden="true"></i>
+      </button>` : ''}
       ${pageToolsMenuHtml({
         id: 'pantry-tools-menu',
         label: t('common.moreActions'),
@@ -628,6 +640,7 @@ export async function render(container) {
 
   installPopoverMenus(toolbar);
   toolbar.querySelector('[data-action="manage-locations"]')?.addEventListener('click', openLocationManager);
+  toolbar.querySelector('[data-action="scan-barcode"]')?.addEventListener('click', () => launchScanner(user));
   fab.addEventListener('click', () => openItemModal('create'));
 
   filters.addEventListener('click', (e) => {
@@ -651,6 +664,15 @@ export async function render(container) {
 
   renderFilters();
   renderList();
+
+  const scan = consumeScannerResult(user);
+  if (scan) {
+    const context = captureOpenContext();
+    const authorized = await authorizeScannerResult(scan, user, signal);
+    if (authorized && !signal?.aborted && isModalContextCurrent(context) && !readOnly()) {
+      openItemModal('create', null, authorized, user.id);
+    }
+  }
 }
 
 /**
@@ -2032,8 +2054,9 @@ function openItemReadModal(item) {
   });
 }
 
-function openItemModal(mode, item = null) {
+function openItemModal(mode, item = null, scan = null, scannerUserId = null) {
   const isEdit = mode === 'edit';
+  const prefill = !isEdit && scan ? nativePrefill(scan) : null;
   // Der Riegel steht VOR jeder Vorbereitung, und er steht HIER, weil Liste,
   // FAB und Leerzustand alle diesen Weg nehmen: bei `read` geht
   // fuer einen Artikel die Leseansicht auf, und Anlegen gibt es nicht. Den FAB
@@ -2121,9 +2144,9 @@ function openItemModal(mode, item = null) {
         <button type="button" class="btn btn--primary" id="pantry-save">${esc(isEdit ? t('common.save') : t('common.add'))}</button>
       </div>`,
     onSave(panel) {
-      panel.querySelector('#pantry-name').value = isEdit ? item.name : '';
-      panel.querySelector('#pantry-quantity').value = isEdit ? String(item.quantity) : '1';
-      panel.querySelector('#pantry-unit').value = isEdit ? item.unit : 'pcs';
+      panel.querySelector('#pantry-name').value = isEdit ? item.name : (prefill?.name ?? '');
+      panel.querySelector('#pantry-quantity').value = isEdit ? String(item.quantity) : String(prefill?.quantity ?? 1);
+      panel.querySelector('#pantry-unit').value = isEdit ? item.unit : (prefill?.unit ?? 'pcs');
       panel.querySelector('#pantry-location').value = isEdit && item.location_id ? String(item.location_id) : '';
       panel.querySelector('#pantry-category').value = isEdit
         ? item.category
@@ -2135,7 +2158,7 @@ function openItemModal(mode, item = null) {
       minInput.dataset.initial = minInput.value;
       panel.querySelector('#pantry-notes').value = isEdit && item.notes ? item.notes : '';
 
-      panel.querySelector('#pantry-save').addEventListener('click', () => saveItem(panel, mode, item));
+      panel.querySelector('#pantry-save').addEventListener('click', () => saveItem(panel, mode, item, prefill ? scan : null, scannerUserId));
       panel.querySelector('#pantry-delete')?.addEventListener('click', async () => {
         closeSharedModal({ force: true });
         await removeItem(item);
@@ -2148,10 +2171,11 @@ function openItemModal(mode, item = null) {
   });
 }
 
-async function saveItem(panel, mode, item) {
+async function saveItem(panel, mode, item, scan = null, scannerUserId = null) {
   // Ein Dialog, den ein Rechtewechsel ueberholt hat: POST und PUT endeten im 403.
   if (readOnly()) return;
   const saveBtn = panel.querySelector('#pantry-save');
+  if (scan && saveBtn.disabled) return;
   const nameInput = panel.querySelector('#pantry-name');
   const name = nameInput.value.trim();
 
@@ -2188,6 +2212,7 @@ async function saveItem(panel, mode, item) {
     if (mode === 'create') {
       const res = await api.post('/pantry', payload);
       state.items.push(res.data);
+      if (scan) void rememberScannerResult(scan, res.data, scannerUserId);
     } else {
       const res = await api.put(`/pantry/${item.id}`, payload);
       const idx = state.items.findIndex((i) => i.id === item.id);
