@@ -182,6 +182,12 @@ export function expandModuleOrder(order = []) {
   ));
 }
 
+export function extensionMenuSection(menu) {
+  const section = menu?.section;
+  return ['plan', 'household', 'people', 'finance', 'customModules'].includes(section)
+    ? NAV_SECTION[section] : NAV_SECTION.customModules;
+}
+
 export function moduleSection(id) {
   if (id === 'dashboard') return NAV_SECTION.overview;
   if (PLAN_MODULE_IDS.has(id)) return NAV_SECTION.plan;
@@ -208,7 +214,9 @@ export function sortNavigationItems(items = [], order = []) {
       if (leftId === 'settings') return rightId === 'settings' ? left.index - right.index : 1;
       if (rightId === 'settings') return -1;
 
-      const sectionDelta = moduleSection(leftId) - moduleSection(rightId);
+      const sectionFor = (id, item) => typeof id === 'string' && id.startsWith('third-party-') && [NAV_SECTION.plan, NAV_SECTION.household, NAV_SECTION.people, NAV_SECTION.finance, NAV_SECTION.customModules].includes(item?.section)
+        ? item.section : moduleSection(id);
+      const sectionDelta = sectionFor(leftId, left.item) - sectionFor(rightId, right.item);
       if (sectionDelta !== 0) return sectionDelta;
 
       const leftOrderId = KITCHEN_CHILD_ID_SET.has(leftId) ? 'kitchen' : leftId;

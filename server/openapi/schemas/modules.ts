@@ -101,6 +101,8 @@ export const modulesSchemas = {
           labelKey: { type: 'string' },
           icon: { type: 'string' },
           order: { type: 'number' },
+          section: { type: 'string', enum: ['plan', 'household', 'people', 'finance', 'customModules'] },
+          quickCreate: { type: 'object', properties: { label: { type: 'string' }, labelKey: { type: 'string' }, icon: { type: 'string' } } },
         },
       },
       i18n: {

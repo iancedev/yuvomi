@@ -294,6 +294,7 @@ export function toggleCalendarPersonChip(chip: HTMLElement | null | undefined, r
 }
 
 export function openCalendarFilters() {
+  if (state.focusLocalCalendarId != null) return;
   const layers = availableLayers();
   const people = state.users ?? [];
   const sources = calendarSources();

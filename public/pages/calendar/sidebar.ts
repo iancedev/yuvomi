@@ -49,7 +49,7 @@ import { closeCalendarSearch } from './search.ts';
 const UP_NEXT_COUNT = 5;
 
 export function sidebarWanted() {
-  return !calState.searchActive;
+  return state.focusLocalCalendarId == null && !calState.searchActive;
 }
 
 /**

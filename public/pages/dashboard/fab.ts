@@ -3,6 +3,8 @@ import { html, nothing } from 'lit-html';
 import { findPageFab } from '/utils/fab.js';
 import { installPopoverMenus } from '/utils/popover-menu.js';
 import { navModuleAccess } from '/permissions.js';
+import { getExtensionModules } from '/utils/extension-widgets.js';
+import { resolveExtensionLabel } from '/utils/extension-i18n.js';
 import { navigate } from '/shell/navigation.ts';
 import type { DashboardRefresh, DashboardUser } from './widgets.ts';
 
@@ -269,12 +271,22 @@ export function initFab(signal: AbortSignal, host: OpenTargetHost = {}) {
  * permissions.js (`/shopping` haengt etwa am Kuechen-Modul). Eine eigene
  * Uebersetzung hier waere die zweite Tabelle dafuer.
  */
-export const FAB_ACTIONS = () => [
+export const FAB_ACTIONS = () => [...[
   { route: '/tasks',    label: t('dashboard.fabTask'),     icon: 'check-square'   },
   { route: '/calendar', label: t('dashboard.fabCalendar'), icon: 'calendar-plus'  },
   { route: '/shopping', label: t('dashboard.fabShopping'), icon: 'shopping-cart'  },
   { route: '/notes',    label: t('dashboard.fabNote'),     icon: 'sticky-note'    },
-].filter((a) => navModuleAccess(a.route.slice(1)) === 'write');
+].filter((a) => navModuleAccess(a.route.slice(1)) === 'write'),
+  ...getExtensionModules()
+    .filter((mod) => mod?.enabled && mod.status === 'enabled' && mod.menu?.show && mod.menu.quickCreate
+      && mod.route?.path === `/m/${mod.id}`
+      && navModuleAccess(`third-party-${mod.id}`) === 'write')
+    .map((mod) => ({
+      route: mod.route.path + '?new=1',
+      label: resolveExtensionLabel(mod.id, mod.menu.quickCreate),
+      icon: mod.menu.quickCreate.icon || mod.icon || 'plus',
+    })),
+];
 
 /* AM DESKTOP IST ANLEGEN EINE ANGEDOCKTE PILLE (R14, A8 P3-2). Die Uebersicht
  * war der einzige schwebende FAB am Desktop - 48x48 unten rechts, nur

@@ -213,6 +213,8 @@ export interface CalendarPageState {
   cursor: string | null;
   events: CalendarEvent[];
   localCalendars: CalendarLocalCalendar[];
+  /** Optional URL-scoped view; never saved in calendar preferences. */
+  focusLocalCalendarId: number | null;
   localCalendarsError: Error | null;
   tasks: CalendarTask[];
   scheduleEntries: CalendarScheduleEntry[];
@@ -307,6 +309,7 @@ export const state: CalendarPageState = {
   cursor:        null,     // aktuell angezeigte Referenz-Datum (YYYY-MM-DD)
   events:        [],
   localCalendars: [],
+  focusLocalCalendarId: null,
   localCalendarsError: null,
   tasks:         [],       // Aufgaben mit due_date für Kalender-Anzeige
   scheduleEntries: [],

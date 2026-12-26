@@ -95,6 +95,7 @@ import {
 } from '/settings/registry.js';
 import {
   NAV_SECTION,
+  extensionMenuSection,
   navSectionEntryCounts,
   navSectionLabelKey,
   resolveMobileNavOrder,
@@ -4520,7 +4521,7 @@ function navItems({ catalog = false } = {}) {
       accent: module.accent,
       order: module.menu.order ?? 1000,
       orderId: `third-party-${module.id}`,
-      section: NAV_SECTION.customModules,
+      section: extensionMenuSection(module.menu),
     }))
     .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
   const settings = baseItems.find((item) => item.module === 'settings');
