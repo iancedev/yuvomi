@@ -360,8 +360,8 @@
   margin: 0;
 }
 
-}
-
 /* URL-scoped local calendar view. The normal filter preferences remain untouched. */
 .cal-focused-source { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.45rem 1rem; border-bottom:1px solid var(--color-border-subtle); flex:none; }
 #cal-focused-name { font-weight:600; overflow-wrap:anywhere; }
+
+}
