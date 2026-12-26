@@ -26,11 +26,13 @@ import { openItemModal } from './dialogs/item.ts';
 import { openLocationManager } from './dialogs/locations.ts';
 import { onListClick } from './events.ts';
 import { renderList } from './views/list.ts';
+import { beginModalOpen } from '/components/modal.js';
+import { canScanPantry, scannerButtonLabel, launchScanner, consumeScannerResult, authorizeScannerResult } from '/utils/pantry-scanner.js';
 
 // --------------------------------------------------------
 // Render
 // --------------------------------------------------------
-export async function render(container: HTMLElement, { user }: { user?: { id?: unknown } | null } = {}) {
+export async function render(container: HTMLElement, { user, signal }: { user?: { id?: unknown } | null; signal?: AbortSignal } = {}) {
   pantryMod._container = container;
   // The owner of a step parked on a pagehide (outbox.ts): another user on
   // this device does not get it. A retry after a load error keeps it.
@@ -63,6 +65,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id?: u
     className: 'pantry-search page-toolbar__center page-search--field',
   });
   const tools = readOnly() ? nothing : html`<div class="page-toolbar__actions">
+      ${canScanPantry(user) ? html`<button type="button" class="btn btn--secondary btn--icon page-tools-btn" data-action="scan-barcode" title=${scannerButtonLabel()} aria-label=${scannerButtonLabel()}><i data-lucide="scan-barcode" aria-hidden="true"></i></button>` : nothing}
       ${foreign(pageToolsMenuHtml({
         id: 'pantry-tools-menu',
         label: t('common.moreActions'),
@@ -152,6 +155,7 @@ export async function render(container: HTMLElement, { user }: { user?: { id?: u
 
   installPopoverMenus(toolbar);
   toolbar.querySelector('[data-action="manage-locations"]')?.addEventListener('click', openLocationManager);
+  toolbar.querySelector('[data-action="scan-barcode"]')?.addEventListener('click', () => launchScanner(user));
   fab.addEventListener('click', () => openItemModal('create'));
 
   filters.addEventListener('click', (e) => {
@@ -177,6 +181,14 @@ export async function render(container: HTMLElement, { user }: { user?: { id?: u
   renderList();
   // A step the last page could not send before it ended (#3339/3).
   if (!readOnly()) replayParkedSteps();
+  const scan = consumeScannerResult(user);
+  if (scan && typeof user?.id === 'number' && !signal?.aborted) {
+    const opening = beginModalOpen();
+    const authorized = await authorizeScannerResult(scan, user, opening);
+    if (authorized && !opening.aborted && !signal?.aborted && pantryMod._container === container && !readOnly()) {
+      openItemModal('create', null, authorized, user.id);
+    }
+  }
 }
 
 /**

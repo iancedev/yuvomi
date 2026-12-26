@@ -13,6 +13,7 @@ import { searchEmptyEl } from '/utils/empty-state.ts';
 import { calHooks, calState, state } from './state.ts';
 import type { CalendarEvent } from './state.ts';
 import { localDate } from './dates.ts';
+import { passesSourceFilter } from './filters-model.ts';
 import { openEventDetail, renderAgendaEvent } from './detail.ts';
 import { switchToDayView } from './period-title.ts';
 import { agendaDayHeadHtml } from './views/agenda.ts';
@@ -66,7 +67,8 @@ async function runCalendarSearch(raw: string | null | undefined): Promise<void> 
     // Verworfen, wenn die Suche zwischenzeitlich geschlossen oder weitergetippt wurde.
     if (!calState.searchActive || calState.searchQuery !== q) return;
     calState.searchResults = (res.data ?? []).map(localizeBirthdayEvent);
-    calState.searchTotal = Number.isFinite(res.total) ? res.total : calState.searchResults.length;
+    if (state.focusLocalCalendarId != null) calState.searchResults = calState.searchResults.filter(passesSourceFilter);
+    calState.searchTotal = state.focusLocalCalendarId != null ? calState.searchResults.length : Number.isFinite(res.total) ? res.total : calState.searchResults.length;
     renderCalendarSearchState(calState.searchResults.length ? 'results' : 'empty');
   } catch (err) {
     if (!calState.searchActive || calState.searchQuery !== q) return;

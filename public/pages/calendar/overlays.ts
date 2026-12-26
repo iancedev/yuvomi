@@ -39,7 +39,7 @@ function scheduleAsAssignable(entry: CalendarScheduleEntry) {
 }
 
 export function scheduleEntriesOnDay(date: string): CalendarScheduleEntry[] {
-  return state.layerSchedule
+  return state.focusLocalCalendarId == null && state.layerSchedule
     ? state.scheduleEntries.filter(
         (entry) => entry.date_key === date && entry.shift_type && passesPersonFilters(scheduleAsAssignable(entry))
       )
@@ -87,7 +87,7 @@ export function scheduleCrossesMidnight(entry: CalendarScheduleEntry): boolean {
  * einzeln. Allein die Ebene (layerWaste) entscheidet die Sichtbarkeit.
  */
 export function wasteOccurrencesOnDay(date: string): CalendarWasteOccurrence[] {
-  return state.layerWaste
+  return state.focusLocalCalendarId == null && state.layerWaste
     ? state.wasteOccurrences.filter((occ) => occ.date_key === date && passesWasteTypeFilter(occ))
     : [];
 }

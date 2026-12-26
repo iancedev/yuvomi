@@ -23,6 +23,7 @@ export function filterTasksForCalendar(tasks: CalendarTask[]): CalendarTask[] {
 
 /** Tasks, die an einem bestimmten Tag fällig sind. */
 export function tasksOnDay(dateStr: string): CalendarTask[] {
+  if (state.focusLocalCalendarId != null) return [];
   const list = _dayIndex.active
     ? (_dayIndex.tasks.get(dateStr) ?? [])
     : state.tasks.filter((t) => t.due_date === dateStr);
@@ -31,7 +32,7 @@ export function tasksOnDay(dateStr: string): CalendarTask[] {
 
 /** Holiday entries that overlap a given date (respects layer toggles). */
 export function holidaysOnDay(dateStr: string): CalendarHoliday[] {
-  if (!state.holidays?.length) return [];
+  if (state.focusLocalCalendarId != null || !state.holidays?.length) return [];
   return state.holidays.filter((h) => {
     if (h.start_date > dateStr || h.end_date < dateStr) return false;
     if (h.type === 'public' && !state.layerHolidays) return false;

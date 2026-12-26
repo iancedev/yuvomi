@@ -200,6 +200,16 @@ export function expandModuleOrder(order: readonly string[] = []): string[] {
   ));
 }
 
+export function extensionMenuSection(menu?: { section?: string } | null): number {
+  switch (menu?.section) {
+    case 'plan': return NAV_SECTION.plan;
+    case 'household': return NAV_SECTION.household;
+    case 'people': return NAV_SECTION.people;
+    case 'finance': return NAV_SECTION.finance;
+    default: return NAV_SECTION.customModules;
+  }
+}
+
 export function moduleSection(id: unknown): number {
   if (id === 'dashboard') return NAV_SECTION.overview;
   if (PLAN_MODULE_IDS.has(id)) return NAV_SECTION.plan;
@@ -212,6 +222,7 @@ export function moduleSection(id: unknown): number {
 
 /** The fields a navigation item is ordered by; an item may carry any other fields too. */
 export interface NavigationItemKeys {
+  section?: number;
   orderId?: string;
   module?: string;
   id?: string;
@@ -233,7 +244,9 @@ export function sortNavigationItems<T extends NavigationItemKeys>(items: readonl
       if (leftId === 'settings') return rightId === 'settings' ? left.index - right.index : 1;
       if (rightId === 'settings') return -1;
 
-      const sectionDelta = moduleSection(leftId) - moduleSection(rightId);
+      const sectionFor = (id: string | undefined, item: NavigationItemKeys) => typeof id === 'string' && id.startsWith('third-party-') && item.section != null && item.section >= NAV_SECTION.plan && item.section <= NAV_SECTION.customModules
+        ? item.section : moduleSection(id);
+      const sectionDelta = sectionFor(leftId, left.item) - sectionFor(rightId, right.item);
       if (sectionDelta !== 0) return sectionDelta;
 
       const leftOrderId = KITCHEN_CHILD_ID_SET.has(leftId) ? 'kitchen' : leftId;

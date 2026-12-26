@@ -45,7 +45,9 @@ type ExtensionModule = {
   version?: string;
   enabled?: boolean;
   status?: string;
-  menu?: { labelKey?: string | null; label?: string | null } | null;
+  icon?: string;
+  route?: { path?: string };
+  menu?: { labelKey?: string | null; label?: string | null; show?: boolean; quickCreate?: { label: string; labelKey?: string; icon?: string } } | null;
   capabilities?: {
     permissionModuleKey?: string | null;
     permissionModule?: { labelKey?: string | null; label?: string | null } | null;

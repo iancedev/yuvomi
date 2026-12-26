@@ -196,6 +196,18 @@ export function normalizeManifest(raw, folderName) {
   const label = String(menu.label || name).trim().slice(0, 40);
   const menuIcon = String(menu.icon || icon).trim().slice(0, 40);
   const order = Number.isFinite(Number(menu.order)) ? Number(menu.order) : 1000;
+  // Optional, additive navigation metadata. Old modules retain their group.
+  const allowedSections = new Set(['plan', 'household', 'people', 'finance', 'customModules']);
+  const section = allowedSections.has(menu.section) ? menu.section : null;
+  let quickCreate = null;
+  if (menu.quickCreate && typeof menu.quickCreate === 'object') {
+    const quickLabel = String(menu.quickCreate.label || '').trim().slice(0, 40);
+    const quickLabelKey = String(menu.quickCreate.labelKey || '').trim().slice(0, 80);
+    if (!quickLabel || (quickLabelKey && !MENU_LABEL_KEY_RE.test(quickLabelKey))) {
+      throw new Error('menu.quickCreate label is invalid.');
+    }
+    quickCreate = { label: quickLabel, ...(quickLabelKey ? { labelKey: quickLabelKey } : {}), icon: String(menu.quickCreate.icon || menuIcon).trim().slice(0, 40) };
+  }
   const pathValue = String(menu.path || `/m/${id}`).trim();
   const routePath = pathValue === `/m/${id}` ? pathValue : `/m/${id}`;
 
@@ -253,6 +265,8 @@ export function normalizeManifest(raw, folderName) {
       ...(menuLabelKey ? { labelKey: menuLabelKey } : {}),
       icon: menuIcon,
       order,
+      ...(section ? { section } : {}),
+      ...(quickCreate ? { quickCreate } : {}),
     },
   };
 }
