@@ -171,7 +171,9 @@ export async function render(container: HTMLElement, { user, signal }: { user?: 
   bodyEl.insertAdjacentHTML('beforeend', renderSkeletonList({ rows: 6, lines: 2 }));
 
   const params    = new URLSearchParams(window.location.search);
-  const openLink  = state.focusLocalCalendarId == null ? openDeepLink(params) : null;
+  // A focused source must not open a detail belonging to another calendar.
+  if (state.focusLocalCalendarId != null) params.delete('open');
+  const openLink  = openDeepLink(params);
   const openId    = openLink?.id ?? null;
   const dateParam = openLink ? openLink.date : validDateParam(params.get('date'));
   let initialEvent: CalendarEvent | null = null;

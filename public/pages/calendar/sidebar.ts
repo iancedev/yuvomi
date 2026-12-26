@@ -49,7 +49,7 @@ import { closeCalendarSearch } from './search.ts';
 const UP_NEXT_COUNT = 5;
 
 export function sidebarWanted() {
-  return state.focusLocalCalendarId == null && !calState.searchActive;
+  return !calState.searchActive;
 }
 
 /**
@@ -233,7 +233,7 @@ export function renderSidebar() {
     }
   }
   aside.replaceChildren();
-  aside.insertAdjacentHTML('beforeend', (miniMonthWanted() ? miniMonthHtml() : '') + sidebarFiltersHtml() + (upNextWanted() ? upNextHtml() : ''));
+  aside.insertAdjacentHTML('beforeend', (miniMonthWanted() ? miniMonthHtml() : '') + (state.focusLocalCalendarId == null ? sidebarFiltersHtml() : '') + (upNextWanted() ? upNextHtml() : ''));
   window.lucide?.createIcons({ el: aside });
   if (refocus) aside.querySelector<HTMLElement>(refocus)?.focus();
 }
