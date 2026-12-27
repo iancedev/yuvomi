@@ -489,4 +489,3 @@ export const calHooks: CalendarHooks = {
   /** Builds the toolbar again (toolbar.ts); called by the sidebar and the filter sheet. */
   renderToolbar: null,
 };
-

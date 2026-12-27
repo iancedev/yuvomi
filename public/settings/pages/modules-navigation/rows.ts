@@ -279,4 +279,3 @@ export function buildMobileNavigationPayload(order: string[]) {
     mobile_nav_order: normalizeMobileNavOrder(order),
   };
 }
-

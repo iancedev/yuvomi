@@ -522,4 +522,3 @@ function wireCalendarSearch(bar: HTMLElement, { focus = false }: { focus?: boole
   });
   if (focus) input.focus();
 }
-

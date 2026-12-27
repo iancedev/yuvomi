@@ -305,4 +305,3 @@ export const FAB_ACTIONS = () => [
  * damit ein Neuaufbau des Kopfs nicht auf das Andocken warten muss), dasselbe
  * Menue als Popover. Der Kurzbefehl `n` klickt den `.page-fab` und oeffnet es. */
 const DESKTOP_STAGE_QUERY = '(min-width: 1024px)';
-

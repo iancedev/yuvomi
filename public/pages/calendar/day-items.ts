@@ -217,4 +217,3 @@ export function eventForChip(el: HTMLElement | null | undefined, events: Calenda
   }
   return matches.length === 1 ? matches[0] : null;
 }
-

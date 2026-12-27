@@ -294,4 +294,3 @@ export async function render(container: HTMLElement, { user, signal }: { user?: 
 
 export { openEventById, openNewEvent } from './detail.ts';
 export { __test } from './test-hooks.ts';
-

@@ -437,4 +437,3 @@ export function eventLocalCalendarDisplayName(ev: CalendarEvent | null | undefin
     ? localCalendarDisplayName(localCalendar)
     : (ev?.cal_name || ev?.local_calendar_name || '');
 }
-
