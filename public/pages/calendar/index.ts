@@ -86,6 +86,9 @@ calHooks.renderToolbar = renderToolbar;
 export async function render(container: HTMLElement, { user, signal }: { user?: CalendarViewer | null; signal?: AbortSignal } = {}): Promise<void> {
   calState._container = container;
   calState._renderedView = null;
+  const focusParam = new URLSearchParams(window.location.search).get('local_calendar');
+  const focusId = Number(focusParam);
+  state.focusLocalCalendarId = focusParam && /^[1-9]\d*$/.test(focusParam) && Number.isSafeInteger(focusId) ? focusId : null;
   bindPageListeners();
   // Die Uhr des Haushalts: state.today markiert die Heute-Zelle, die Jetzt-Linie
   // und den Vorschlag fuer einen neuen Termin - alle drei muessen denselben Tag
@@ -120,6 +123,7 @@ export async function render(container: HTMLElement, { user, signal }: { user?: 
       <!-- Ansage der Tagesliste im Telefon-Monat (announceMonthDay). Ausserhalb
            von #cal-body, damit sie einen Neuaufbau der Ansicht ueberlebt: eine
            Live-Region, die mit ihrem Inhalt zusammen entsteht, sagt nichts an. -->
+      ${state.focusLocalCalendarId != null ? `<div id="cal-focused-source" class="cal-focused-source" role="status"><span id="cal-focused-name"></span><a class="btn btn--ghost" href="/calendar">${esc(t('calendar.title'))}</a></div>` : ''}
       <span id="cal-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
       <div class="cal-frame">
         ${/* DIE SPALTE STEHT VOM ERSTEN BILD AN (R20, E1-Befund Kalender 1920:
@@ -170,6 +174,7 @@ export async function render(container: HTMLElement, { user, signal }: { user?: 
   bodyEl.insertAdjacentHTML('beforeend', renderSkeletonList({ rows: 6, lines: 2 }));
 
   const params    = new URLSearchParams(window.location.search);
+  if (state.focusLocalCalendarId != null) params.delete('open');
   const openLink  = openDeepLink(params);
   const openId    = openLink?.id ?? null;
   const dateParam = openLink ? openLink.date : validDateParam(params.get('date'));
@@ -219,6 +224,11 @@ export async function render(container: HTMLElement, { user, signal }: { user?: 
   state.assignedToMe  = restoreAssignedToMe(state.user);
   state.people = restorePeopleFilter(state.users, state.user?.id);
   state.hiddenSources = restoreHiddenSources(state.user?.id);
+  if (state.focusLocalCalendarId != null) {
+    const calendar = state.localCalendars.find(c => c.id === state.focusLocalCalendarId);
+    const label = container.querySelector('#cal-focused-name');
+    if (label) label.textContent = calendar?.name ?? `#${state.focusLocalCalendarId}`;
+  }
 
   calState._miniMonth = null;
   calState._upNext = { events: null, loading: null, day: null, error: null };
@@ -284,3 +294,4 @@ export async function render(container: HTMLElement, { user, signal }: { user?: 
 
 export { openEventById, openNewEvent } from './detail.ts';
 export { __test } from './test-hooks.ts';
+

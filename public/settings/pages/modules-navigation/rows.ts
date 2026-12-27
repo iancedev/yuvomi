@@ -14,6 +14,7 @@ import {
   NAV_SECTIONS,
   expandModuleOrder,
   moduleSection,
+  extensionMenuSection,
   normalizeMobileNavOrder,
   normalizeModuleOrder,
   resolveMobileNavOrder,
@@ -53,7 +54,7 @@ export type ThirdPartyModule = {
   icon?: string;
   accent?: string;
   error?: string;
-  menu?: { icon?: string; show?: boolean; labelKey?: string; label?: string } | null;
+  menu?: { icon?: string; show?: boolean; labelKey?: string; label?: string; section?: string } | null;
 };
 
 // Baut die geordnete Liste der Navigations-Rows: gesperrte, gewöhnliche, Kitchen
@@ -118,7 +119,7 @@ export function buildRows(preferences: Preferences, thirdPartyModules: ThirdPart
       type: 'third-party',
       id: module.id,
       orderId: `third-party-${module.id}`,
-      section: NAV_SECTION.customModules,
+      section: extensionMenuSection(module.menu),
       label: moduleDisplayLabel(module),
       icon: module.menu?.icon || module.icon || 'box',
       enabled: module.enabled && module.status === 'enabled',
@@ -278,3 +279,4 @@ export function buildMobileNavigationPayload(order: string[]) {
     mobile_nav_order: normalizeMobileNavOrder(order),
   };
 }
+

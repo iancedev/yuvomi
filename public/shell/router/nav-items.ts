@@ -2,7 +2,7 @@ import { routerState, shellState } from './state.ts';
 import type { NavItem } from './state.ts';
 import { t } from '/i18n.js';
 import { MODULE_ICON } from '/nav-icons.ts';
-import { NAV_SECTION, sortNavigationItems, resolveMobileNavOrder } from '/shell/module-order.ts';
+import { NAV_SECTION, extensionMenuSection, sortNavigationItems, resolveMobileNavOrder } from '/shell/module-order.ts';
 import { moduleDisplayLabel } from '/utils/extension-i18n.ts';
 import { canAccessNavModule } from '/permissions.ts';
 import { getLastKitchenRoute } from '/utils/kitchen-tabs.ts';
@@ -91,7 +91,7 @@ export function navItems({ catalog = false }: { catalog?: boolean } = {}): NavIt
       accent: module.accent,
       order: module.menu!.order ?? 1000,
       orderId: `third-party-${module.id}`,
-      section: NAV_SECTION.customModules,
+      section: extensionMenuSection(module.menu),
     }))
     .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
   const settings = baseItems.find((item) => item.module === 'settings');

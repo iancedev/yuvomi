@@ -129,7 +129,7 @@ export function showsPerson(id: number | typeof UNASSIGNED): boolean {
  * allein seine Ebene (isVisibleLayer), am selben Marker: birthday_name.
  */
 export function passesPersonFilters(item: PersonFilterItem) {
-  if (item.birthday_name) return true;
+  if (state.focusLocalCalendarId != null || item.birthday_name) return true;
   return belongsToMe(item) && matchesPeopleFilter(item);
 }
 
@@ -156,6 +156,7 @@ export function eventSourceKey(ev: CalendarEvent | null | undefined): string | n
 /** True, solange der lokale Kalender oder die externe Quelle des Termins nicht ausgeblendet ist. */
 export function passesSourceFilter(item: CalendarEvent): boolean {
   const key = eventSourceKey(item);
+  if (state.focusLocalCalendarId != null) return key === `local:${state.focusLocalCalendarId}`;
   return !key || !state.hiddenSources?.has(key);
 }
 
@@ -393,7 +394,7 @@ export function agendaSegmentKind(ev: CalendarEvent, dayStr: string) {
  * GET /schedule/entries aus (Konsolenrauschen, live verifiziert).
  */
 export function scheduleEnabled() {
-  return !isModuleDisabled('schedule') && moduleAccess('schedule') !== 'none';
+  return state.focusLocalCalendarId == null && !isModuleDisabled('schedule') && moduleAccess('schedule') !== 'none';
 }
 
 /**
@@ -404,7 +405,7 @@ export function scheduleEnabled() {
  * wie ueberall in permissions.js dokumentiert.
  */
 export function wasteEnabled() {
-  return !isModuleDisabled('waste') && moduleAccess('waste') !== 'none';
+  return state.focusLocalCalendarId == null && !isModuleDisabled('waste') && moduleAccess('waste') !== 'none';
 }
 
 /** Wie weit „Als Naechstes" vorausschaut (Tage). */
@@ -436,3 +437,4 @@ export function eventLocalCalendarDisplayName(ev: CalendarEvent | null | undefin
     ? localCalendarDisplayName(localCalendar)
     : (ev?.cal_name || ev?.local_calendar_name || '');
 }
+

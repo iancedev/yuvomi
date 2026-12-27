@@ -46,7 +46,7 @@ export interface ThirdPartyModule {
   /** The declared page mode, normalized by the server (services/modules.js). */
   page?: { composition?: string; width?: string | number };
   route?: { path?: string; entry?: string; style?: string };
-  menu?: { labelKey?: string; label?: string | null; icon?: string; order?: number; show?: boolean };
+  menu?: { labelKey?: string; label?: string | null; icon?: string; order?: number; show?: boolean; section?: string; quickCreate?: { label: string; labelKey?: string; icon?: string } };
   icon?: string;
 }
 

@@ -4,6 +4,8 @@ import { findPageFab } from '/utils/fab.ts';
 import { installPopoverMenus } from '/utils/popover-menu.ts';
 import { navModuleAccess } from '/permissions.ts';
 import { isModuleDisabled } from '/shell/modules.ts';
+import { getExtensionModules } from '/utils/extension-widgets.ts';
+import { resolveExtensionLabel } from '/utils/extension-i18n.ts';
 import { navigate } from '/shell/navigation.ts';
 import type { DashboardRefresh, DashboardUser } from './widgets.ts';
 
@@ -274,12 +276,26 @@ export function initFab(signal: AbortSignal, host: OpenTargetHost = {}) {
  * bleibt beschreibbar (DECISIONS 11), der neue Eintrag waere aber nirgends zu
  * sehen.
  */
-export const FAB_ACTIONS = () => [
+const builtinFabActions = () => [
   { route: '/tasks',    label: t('dashboard.fabTask'),     icon: 'check-square'   },
   { route: '/calendar', label: t('dashboard.fabCalendar'), icon: 'calendar-plus'  },
   { route: '/shopping', label: t('dashboard.fabShopping'), icon: 'shopping-cart'  },
   { route: '/notes',    label: t('dashboard.fabNote'),     icon: 'sticky-note'    },
 ].filter((a) => !isModuleDisabled(a.route.slice(1)) && navModuleAccess(a.route.slice(1)) === 'write');
+
+// Keep the built-in actions and their upstream permissions separate from extension actions.
+export const FAB_ACTIONS = () => [
+  ...builtinFabActions(),
+  ...getExtensionModules()
+    .filter((mod) => mod?.enabled && mod.status === 'enabled' && mod.menu?.show && mod.menu.quickCreate
+      && mod.route?.path === `/m/${mod.id}`
+      && navModuleAccess(`third-party-${mod.id}`) === 'write')
+    .map((mod) => ({
+      route: mod.route!.path + '?new=1',
+      label: resolveExtensionLabel(mod.id, mod.menu!.quickCreate!),
+      icon: mod.menu!.quickCreate!.icon || mod.icon || 'plus',
+    })),
+];
 
 /* AM DESKTOP IST ANLEGEN EINE ANGEDOCKTE PILLE (R14, A8 P3-2). Die Uebersicht
  * war der einzige schwebende FAB am Desktop - 48x48 unten rechts, nur
@@ -289,3 +305,4 @@ export const FAB_ACTIONS = () => [
  * damit ein Neuaufbau des Kopfs nicht auf das Andocken warten muss), dasselbe
  * Menue als Popover. Der Kurzbefehl `n` klickt den `.page-fab` und oeffnet es. */
 const DESKTOP_STAGE_QUERY = '(min-width: 1024px)';
+

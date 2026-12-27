@@ -25,6 +25,7 @@ import { renderFilters } from '../views/filters.ts';
 import { removeItem } from '../delete.ts';
 import { switchToTake } from './take.ts';
 import type { PantryItem, PantryItemPayload } from '../types.ts';
+import { nativePrefill, rememberScannerResult } from '/utils/pantry-scanner.js';
 
 // --------------------------------------------------------
 // Artikel-Formular
@@ -61,8 +62,9 @@ export function openItemReadModal(item: PantryItem) {
   });
 }
 
-export function openItemModal(mode: 'create' | 'edit', item: PantryItem | null = null) {
+export function openItemModal(mode: 'create' | 'edit', item: PantryItem | null = null, scan: Parameters<typeof nativePrefill>[0] | null = null, scannerUserId: number | null = null) {
   const isEdit = mode === 'edit';
+  const prefill = !isEdit && scan ? nativePrefill(scan) : null;
   // Der Riegel steht VOR jeder Vorbereitung, und er steht HIER, weil Liste,
   // FAB und Leerzustand alle diesen Weg nehmen: bei `read` geht
   // fuer einen Artikel die Leseansicht auf, und Anlegen gibt es nicht. Den FAB
@@ -146,9 +148,9 @@ export function openItemModal(mode: 'create' | 'edit', item: PantryItem | null =
         <button type="button" class="btn btn--primary" id="pantry-save">${isEdit ? t('common.save') : t('common.add')}</button>
       </div>`),
     onSave(panel: HTMLElement) {
-      panel.querySelector<HTMLInputElement>('#pantry-name')!.value = isEdit ? item!.name : '';
-      panel.querySelector<HTMLInputElement>('#pantry-quantity')!.value = isEdit ? String(item!.quantity) : '1';
-      panel.querySelector<HTMLSelectElement>('#pantry-unit')!.value = isEdit ? item!.unit : 'pcs';
+      panel.querySelector<HTMLInputElement>('#pantry-name')!.value = isEdit ? item!.name : (prefill?.name ?? '');
+      panel.querySelector<HTMLInputElement>('#pantry-quantity')!.value = isEdit ? String(item!.quantity) : String(prefill?.quantity ?? 1);
+      panel.querySelector<HTMLSelectElement>('#pantry-unit')!.value = isEdit ? item!.unit : (prefill?.unit ?? 'pcs');
       panel.querySelector<HTMLSelectElement>('#pantry-location')!.value = isEdit && item!.location_id ? String(item!.location_id) : '';
       panel.querySelector<HTMLSelectElement>('#pantry-category')!.value = isEdit
         ? item!.category
@@ -160,7 +162,7 @@ export function openItemModal(mode: 'create' | 'edit', item: PantryItem | null =
       minInput.dataset.initial = minInput.value;
       panel.querySelector<HTMLTextAreaElement>('#pantry-notes')!.value = isEdit && item!.notes ? item!.notes : '';
 
-      panel.querySelector('#pantry-save')!.addEventListener('click', () => saveItem(panel, mode, item));
+      panel.querySelector('#pantry-save')!.addEventListener('click', () => saveItem(panel, mode, item, prefill ? scan : null, scannerUserId));
       panel.querySelector('#pantry-delete')?.addEventListener('click', async () => {
         closeSharedModal({ force: true });
         await removeItem(item!);
@@ -173,10 +175,11 @@ export function openItemModal(mode: 'create' | 'edit', item: PantryItem | null =
   });
 }
 
-export async function saveItem(panel: HTMLElement, mode: 'create' | 'edit', item: PantryItem | null) {
+export async function saveItem(panel: HTMLElement, mode: 'create' | 'edit', item: PantryItem | null, scan: Parameters<typeof nativePrefill>[0] | null = null, scannerUserId: number | null = null) {
   // Ein Dialog, den ein Rechtewechsel ueberholt hat: POST und PUT endeten im 403.
   if (readOnly()) return;
   const saveBtn = panel.querySelector<HTMLButtonElement>('#pantry-save')!;
+  if (scan && saveBtn.disabled) return;
   const nameInput = panel.querySelector<HTMLInputElement>('#pantry-name')!;
   const name = nameInput.value.trim();
 
@@ -213,6 +216,7 @@ export async function saveItem(panel: HTMLElement, mode: 'create' | 'edit', item
     if (mode === 'create') {
       const res = await api.post('/pantry', payload);
       state.items.push(res.data);
+      if (scan) void rememberScannerResult(scan, res.data, scannerUserId);
     } else {
       const res = await api.put(`/pantry/${item!.id}`, payload);
       const idx = state.items.findIndex((i) => i.id === item!.id);

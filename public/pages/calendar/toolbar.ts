@@ -171,7 +171,7 @@ export function toolbarHtml({ filterCount = 0, statusHtml = '', searchValue = ''
         } as Parameters<typeof renderPageSearch>[0])}
         ${/* DER GETEILTE FILTERKNOPF (R17 Z1, A1 P2-3): Zahl als Badge wie in
               jedem Modul (utils/filter-sheet.ts), der Name nennt sie. */ ''}
-        ${filterButtonHtml({
+        ${state.focusLocalCalendarId == null ? filterButtonHtml({
           id: 'cal-filters',
           count: filterCount,
           labels: {
@@ -180,7 +180,7 @@ export function toolbarHtml({ filterCount = 0, statusHtml = '', searchValue = ''
             active: (count) => t('calendar.filtersActive', { count }),
           },
           className: 'cal-toolbar__filter-btn',
-        })}
+        }) : ''}
         <span id="cal-search-live" class="sr-only" role="status" aria-live="polite"></span>
       </div>
     </div>
@@ -341,7 +341,7 @@ export function renderToolbar() {
   bar.querySelector<HTMLElement>('#cal-overlap')?.addEventListener('click', (e) => openScheduleWarnings(e.currentTarget as HTMLElement));
   wireCalendarSearch(bar, { focus: searchHadFocus });
   // Der Filter faltet seit R20 (6c) nicht mehr: der kompakte Kopf zeigt ihn.
-  bar.querySelector('#cal-filters')!.addEventListener('click', openCalendarFilters);
+  bar.querySelector('#cal-filters')?.addEventListener('click', openCalendarFilters);
   installPopoverMenus(bar);
   bar.querySelector('#cal-views-menu-panel')?.addEventListener('click', (e) => {
     const item = (e.target as Element).closest?.<HTMLElement>('[data-cal-view]');
@@ -522,3 +522,4 @@ function wireCalendarSearch(bar: HTMLElement, { focus = false }: { focus?: boole
   });
   if (focus) input.focus();
 }
+
