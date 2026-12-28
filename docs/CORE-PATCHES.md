@@ -9,8 +9,8 @@ fork, not private deployment configuration or chat history.
 - New audited integration candidate (CI validation pending): [integration/extensions-v2.103.0-glance](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0-glance).
 - Previous tested integration baseline: [integration/extensions-v2.103.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0), `62f99349e19e5147c072b3a793c7f5f6dd1584e8`.
 - Exact upstream base: [`8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a`](https://github.com/ulsklyc/yuvomi/commit/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a).
-- Exact core integration baseline: [`d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`](https://github.com/iancedev/yuvomi/commit/d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2).
-- [Audited full diff](https://github.com/iancedev/yuvomi/compare/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a...d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2): 36 changed paths, including documentation and tests. The original 27 paths are all preserved; one AGENTS.md pointer and eight paths for CORE-005 were added.
+- Exact core integration baseline: [`29824f30171c717177cc5d98e61fd36270612fff`](https://github.com/iancedev/yuvomi/commit/29824f30171c717177cc5d98e61fd36270612fff).
+- [Audited full diff](https://github.com/iancedev/yuvomi/compare/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a...29824f30171c717177cc5d98e61fd36270612fff): 36 changed paths, including documentation and tests. All original patch behaviors are preserved (four scanner JavaScript modules were ported to TypeScript); one AGENTS.md pointer and eight paths for CORE-005 were added.
 - Upstream port commit: `03e4c5e34e356c503158b2106b59f8bc3a72f0e5` (22 new upstream commits since the previous base; five overlapping files merged and reviewed).
 - Pantry Scanner original core commit: [`0d525c52d026b69fc5d561c223373dab3aff0246`](https://github.com/iancedev/yuvomi/commit/0d525c52d026b69fc5d561c223373dab3aff0246), based on upstream v2.100.0. Independent [scanner repository](https://github.com/iancedev/yuvomi-pantry-scanner).
 - Historical combined ports: [v2.100.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.100.0) at `a523de116ec4`; [v2.102.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.102.0) at `15c3d0b6b144`; v2.103.0 port `7eedf0129ccb` and file-ending fix `62f99349e19e`.
@@ -32,15 +32,15 @@ is recorded.
 
 Purpose: optional barcode action in native Pantry; open the ordinary create
 dialog using scanner suggestions, without a second inventory writer.
-Introduced by `0d525c52d026`; ported in `7eedf0129ccb`.
+Introduced by `0d525c52d026`; ported in `7eedf0129ccb` and `29824f30171c717177cc5d98e61fd36270612fff`. The 2026-12-28 port also replaces the removed `/components/modal.js` import with `/components/modal/index.ts` (upstream 51a5a6c9d221) and uses typed frontend sources (upstream 894b3cac1784). The first candidate failed the build on the removed import and was not published. The typed protocol has locally verified executable parity; combined CI rerun pending.
 
 Files (9):
 - `public/pages/pantry/index.ts`
 - `public/pages/pantry/dialogs/item.ts`
-- `public/utils/pantry-scanner.js`
-- `public/utils/pantry-scanner/barcode.js`
-- `public/utils/pantry-scanner/contract.js`
-- `public/utils/pantry-scanner/handoff.js`
+- `public/utils/pantry-scanner.ts`
+- `public/utils/pantry-scanner/barcode.ts`
+- `public/utils/pantry-scanner/contract.ts`
+- `public/utils/pantry-scanner/handoff.ts`
 - `test/pantry-scanner-browser.mjs`
 - `test/pantry-scanner-local-only.mjs`
 - `docs/PANTRY-SCANNER.md` (historical description targets v2.100.0; the
@@ -57,11 +57,15 @@ Contracts:
 - Native Pantry POST is the only inventory writer. Optional remember occurs
   separately after success with server-confirmed values; its failure must
   not retry inventory creation. Cancel does not create inventory.
-- Shared barcode, contract and handoff files must match the selected
-  scanner revision byte-for-byte; do not change one side in isolation.
+- Shared barcode, contract and handoff must match the selected scanner
+  revision's executable code. Prior core copies were byte-identical JS;
+  upstream 894b3cac1784 requires typed frontend modules, so the current
+  core copies are TypeScript. CI erases types and normalizes only local
+  import extensions before asserting exact program equality. Do not
+  change one side in isolation.
 - See historical scanner doc for the original design and test harness.
 - Upstream disposition: no accepted upstream equivalent recorded.
-- Regression gates: upstream Pantry UX, parked Pantry and frontend audit,
+- Regression gates: upstream Pantry UX, parked Pantry, frontend audit and static-copy-list,
   scanner unit/build/browser checks, local-only test and native scanner
   browser test with synthetic state; staging must cover real sidecar,
   authentication and camera separately.
@@ -179,7 +183,7 @@ Contracts:
   unfiltered Family and wall), dashboard today (desktop, mobile, empty
   selected pool/fallback), calendar slices, dashboard permissions and
   combined extension smoke suites. CI status pending.
-- Rollback: revert this one feature commit and retain the upstream port;
+- Rollback: revert the CORE-005 feature commit (`d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`) and retain the upstream and scanner ports;
   retain prior validated candidate until a new one passes. No data migration.
 - Upstream disposition: generic fix proposed locally; no upstream PR or
   acceptance recorded.
@@ -230,9 +234,9 @@ repository rather than infer behavior from the core patch.
 
 From a local clone, after fetching the relevant public refs:
 ```sh
-git diff --stat 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2
-git diff --name-status 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2
-git log --oneline 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a..d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2
+git diff --stat 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a 29824f30171c717177cc5d98e61fd36270612fff
+git diff --name-status 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a 29824f30171c717177cc5d98e61fd36270612fff
+git log --oneline 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a..29824f30171c717177cc5d98e61fd36270612fff
 ```
 
 For future baselines, substitute the actual reviewed base and local patch
