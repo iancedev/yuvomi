@@ -253,6 +253,7 @@ router.get('/versions', validateRequest(), (/** @type {any} */ req, /** @type {a
  * Response: {
  *   upcomingEvents: CalendarEvent[],   // Nächste 5 Termine (`events_limit`: 8 oder 12)
  *   familyEvents:   CalendarEvent[],   // Termine je Mitglied fuer die Familienkarte (#1449)
+ *   glanceEvents?: CalendarEvent[],   // selected member events for Today/At a Glance
  *   weekEvents:     WeekEvent[],       // Termine, die die Woche ab heute berühren (schlank)
  *   urgentTasks:    Task[],            // Max. 5 offene, sichtbare, begonnene Aufgaben jeder Prioritaet: Ueberfaellige zuerst, dann nach Faelligkeit (ohne Datum zuletzt), dann Prioritaet (tasksOverviewSlice)
  *   todayMeals:     Meal[],            // Mahlzeiten für heute
@@ -366,6 +367,7 @@ router.get('/', validateRequest(), (req, res) => {
   if (allows('calendar')) {
     Object.assign(result, familyEventsOverviewSlice(d, rowsReader, overviewCtx, {
       userId, members: result.users, includeBirthdays, household: householdAudience, serialize: serializeForViewer,
+      glanceCalendars: eventCalendars,
     }, runSlice));
   }
 

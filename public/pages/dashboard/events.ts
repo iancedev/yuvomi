@@ -76,7 +76,7 @@ export function householdNowStamp(now: Date = new Date()) {
 /** Geburtstags-Termine tragen serverseitig einen sprachneutralen Titel (#524) -
  * in beiden Terminlisten der Antwort, der der Kachel und der der Familienkarte. */
 export function localizeEventLists(payload: OverviewData | null | undefined) {
-  for (const key of ['upcomingEvents', 'familyEvents'] as const) {
+  for (const key of ['upcomingEvents', 'familyEvents', 'glanceEvents'] as const) {
     if (Array.isArray(payload?.[key])) payload[key] = payload[key].map(localizeBirthdayEvent) as OverviewEvent[];
   }
 }

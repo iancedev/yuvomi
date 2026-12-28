@@ -90,6 +90,8 @@ export type FamilyEventsOverviewOptions = Readonly<{
   includeBirthdays: boolean;
   household: boolean;
   serialize: SerializeEvents;
+  /** Optional calendar selection for the Today/At a Glance feed only. */
+  glanceCalendars?: string[] | null;
 }>;
 
 type WeekEvent = {
@@ -112,7 +114,7 @@ export type CalendarOverview = {
   weekEvents: WeekEvent[];
 };
 
-export type FamilyEventsOverview = { familyEvents: SerializedEvent[] };
+export type FamilyEventsOverview = { familyEvents: SerializedEvent[]; glanceEvents?: SerializedEvent[] };
 
 /**
  * The empty form of the calendar module: a denied or switched-off calendar
@@ -238,14 +240,17 @@ export function familyEventsOverviewSlice(
   options: FamilyEventsOverviewOptions,
   guard: SliceGuard = passThrough,
 ): FamilyEventsOverview {
-  const { userId, members, includeBirthdays, household, serialize } = options;
-  const familyEvents = guard('familyEvents', (): SerializedEvent[] => {
+  const { userId, members, includeBirthdays, household, serialize, glanceCalendars = null } = options;
+  // Family remains independent of the tile's selection. Today needs its own
+  // selected member pool, filtered by the reader BEFORE its per-member cap.
+  // With no selection, retain the original result and avoid a second read.
+  const readMembers = (calendars: string[] | null): SerializedEvent[] => {
     const seen = new Set<string>();
     const merged: EventRow[] = [];
     for (const member of members) {
       for (const event of getUpcomingEvents(db, {
         userId, limit: FAMILY_AHEAD_PER_MEMBER, fromToday: true, assignedTo: member.id, includeBirthdays,
-        keepEndedToday: ENDED_TODAY_POOL, household, reader: actor, now: ctx.now,
+        keepEndedToday: ENDED_TODAY_POOL, household, calendars, reader: actor, now: ctx.now,
       })) {
         const key = `${event.id}@${event.start_datetime}`;
         if (seen.has(key)) continue;
@@ -255,8 +260,11 @@ export function familyEventsOverviewSlice(
     }
     merged.sort((a, b) => String(a.start_datetime).localeCompare(String(b.start_datetime)));
     return serialize(merged);
-  }, []);
-  return { familyEvents };
+  };
+  const familyEvents = guard('familyEvents', () => readMembers(null), []);
+  return glanceCalendars?.length
+    ? { familyEvents, glanceEvents: guard('glanceEvents', () => readMembers(glanceCalendars), []) }
+    : { familyEvents };
 }
 
 /** Options of the event hits: the household switches (`householdDisabledModules`). */

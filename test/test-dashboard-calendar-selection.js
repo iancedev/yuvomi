@@ -235,6 +235,43 @@ test('ein synchronisierter Kalender, dessen einziger Termin noch hochgeladen wir
   }
 });
 
+test('Today calendar selection filters the member pool before its cap without changing Family', async () => {
+  const ids = [];
+  const assignment = db.prepare('INSERT INTO event_assignments (event_id, user_id) VALUES (?, ?)');
+  try {
+    // Eight excluded earlier events saturate Leo's ordinary six-event pool.
+    for (let i = 0; i < 8; i++) {
+      const id = addEvent(`excluded ${i}`, '10-28', String(10 + i));
+      ids.push(id);
+      assignment.run(id, LEO);
+    }
+    // Five selected unassigned events occupy the ordinary upcoming-events cap.
+    for (let i = 0; i < 5; i++) ids.push(addEvent(`selected ${i}`, '10-28', String(10 + i), { local: ARBEIT }));
+    const late = addEvent('selected member evening', '10-28', '20', { local: ARBEIT });
+    ids.push(late);
+    assignment.run(late, LEO);
+
+    const all = await getJson('/');
+    const selected = await getJson(query(`local:${ARBEIT}`));
+    assert.equal(all.glanceEvents, undefined, 'no extra read/payload without a selection');
+    assert.deepEqual(selected.familyEvents.map(e => e.id), all.familyEvents.map(e => e.id), 'Family remains unfiltered');
+    assert.ok(selected.familyEvents.some(e => e.title.startsWith('excluded ')));
+    assert.ok(!selected.familyEvents.some(e => e.id === late), 'unfiltered per-member cap is saturated');
+    assert.ok(!selected.upcomingEvents.some(e => e.id === late), 'ordinary upcoming cap is saturated');
+    assert.ok(Array.isArray(selected.glanceEvents));
+    assert.ok(selected.glanceEvents.some(e => e.id === late), 'selection is applied before the member cap');
+    assert.ok(!selected.glanceEvents.some(e => e.title.startsWith('excluded ')));
+    const wall = await getJson(`${query(`local:${ARBEIT}`)}&audience=household`);
+    assert.ok(wall.glanceEvents.some(e => e.id === late));
+    assert.ok(!wall.glanceEvents.some(e => e.title.startsWith('excluded ')));
+  } finally {
+    for (const id of ids) {
+      db.prepare('DELETE FROM event_assignments WHERE event_id = ?').run(id);
+      db.prepare('DELETE FROM calendar_events WHERE id = ?').run(id);
+    }
+  }
+});
+
 // --------------------------------------------------------------------------
 // 2. Der Katalog
 // --------------------------------------------------------------------------

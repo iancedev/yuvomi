@@ -1229,6 +1229,24 @@ test('Heute-Blatt: keine Zeitleiste neben der Termin-Kachel, auf dem Telefon nur
   assert.match(phone, /<button type="button" data-today-more aria-controls="today-cockpit-more" class="today-cockpit__more[\s\S]*?dashboard\.todayMore\{"count":3\}/);
 }));
 
+test('At a Glance uses the selected member events on desktop and phone, never the unfiltered Family pool', inBrowser(THU_10_BERLIN, 'Europe/Berlin', () => {
+  const day = timelineDay();
+  // The unfiltered family-only all-day absence would steal a phone row.
+  day.familyEvents.push(ev(99, 'Excluded absence', '2026-09-24', '2026-09-24', { all_day: 1, assigned_users: [person(4)] }));
+  const withSelection = { ...day, glanceEvents: day.familyEvents.filter(e => e.id !== 99) };
+  const desktop = markupOf(dash.renderTodayCockpit(withSelection, []));
+  assert.doesNotMatch(desktop, /Excluded absence/);
+  assert.match(timelineOf(desktop), /Fussball/, 'selected member-only appointment survives the upcoming cap');
+  global.window.matchMedia = (query) => /** @type {MediaQueryList} */ ({ matches: /max-width:\s*639px/.test(query), media: query });
+  const phone = markupOf(dash.renderTodayCockpit(withSelection, [], false, { stage: 'phone', cap: 8, moreOpen: true }));
+  assert.doesNotMatch(phone, /Excluded absence/);
+  assert.match(phone, /Fussball/);
+  const empty = markupOf(dash.renderTodayCockpit({ ...day, upcomingEvents: [], glanceEvents: [] }, [], false, { stage: 'phone', cap: 8, moreOpen: true }));
+  assert.doesNotMatch(empty, /Excluded absence|Fussball/, 'empty selected pool must not fall back to Family');
+  const unfiltered = markupOf(dash.renderTodayCockpit(day, [], false, { stage: 'phone', cap: 8, moreOpen: true }));
+  assert.match(unfiltered, /Excluded absence/, 'no calendar selection preserves existing behavior');
+}));
+
 test('Heute-Blatt: ein Termin der Zeitleiste steht nicht noch einmal in der Liste - sein Block klappt die Zeile auf', inBrowser(THU_10_BERLIN, 'Europe/Berlin', () => {
   const day = timelineDay();
   day.upcomingEvents.push(ev(16, 'Elternabend', '2026-09-24T19:00', '2026-09-24T20:30', { assigned_users: [person(1), person(2)] }));

@@ -80,6 +80,8 @@ export interface OverviewData {
   users?: OverviewMember[];
   upcomingEvents?: OverviewEvent[];
   familyEvents?: OverviewEvent[];
+  /** Filtered member event pool for Today when a calendar selection is active. */
+  glanceEvents?: OverviewEvent[];
   events?: OverviewEvent[];
   tasks?: OverviewTask[];
   urgentTasks?: OverviewTask[];

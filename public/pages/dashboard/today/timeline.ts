@@ -147,7 +147,9 @@ export function relativeWhen(minuteOfDay: number | null | undefined, now: Date, 
  * Liste samt ihrem Deckel von fuenf Kommenden, `familyEvents` je Mitglied die
  * heute beendeten und die naechsten (#1449). Erst zusammen tragen sie einen
  * vollen Tag. Doppelte fallen ueber denselben Schluessel wie serverseitig
- * (`id@start`). Beendete bleiben hier stehen: die Leiste zeigt den Tag, die
+ * (`id@start`). With a calendar selection, glanceEvents replaces the unfiltered
+ * family pool (even when empty). The Family widget keeps its own data.
+ * Beendete bleiben hier stehen: die Leiste zeigt den Tag, die
  * Liste darunter nur, was noch kommt.
  *
  * @returns {{ timed: object[], allDay: object[] }}  `timed` fuer die Achse
@@ -159,7 +161,8 @@ function todayEventsForTimeline(data: OverviewData | null | undefined, now: Date
   const seen = new Set<string>();
   const timed: TimelineTimed[] = [];
   const allDay: TimelineEntry[] = [];
-  for (const key of ['upcomingEvents', 'familyEvents'] as const) {
+  const memberEventsKey = Array.isArray(data?.glanceEvents) ? 'glanceEvents' : 'familyEvents';
+  for (const key of ['upcomingEvents', memberEventsKey] as const) {
     for (const event of Array.isArray(data?.[key]) ? data[key] : []) {
       const id = `${event.id}@${event.start_datetime}`;
       if (seen.has(id)) continue;

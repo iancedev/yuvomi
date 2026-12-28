@@ -536,6 +536,7 @@ export const dashboardSchemas = {
       users: { type: 'array', items: { $ref: '#/components/schemas/DashboardUser' } },
       upcomingEvents: { type: 'array', items: { $ref: '#/components/schemas/CalendarEvent' } },
       familyEvents: { type: 'array', items: { $ref: '#/components/schemas/CalendarEvent' } },
+      glanceEvents: { type: 'array', items: { $ref: '#/components/schemas/CalendarEvent' } },
       familyStatuses: { type: 'array', items: { $ref: '#/components/schemas/AvailabilityStatus' } },
       weekEvents: { type: 'array', items: { $ref: '#/components/schemas/DashboardWeekEvent' } },
       birthdays: { type: 'array', maxItems: 8, items: { $ref: '#/components/schemas/DashboardBirthday' } },
