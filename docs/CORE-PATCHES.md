@@ -6,12 +6,12 @@ fork, not private deployment configuration or chat history.
 ## Baselines
 
 - Upstream: [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi).
-- New audited integration candidate (CI passed; staging validation pending): [integration/extensions-v2.103.0-glance](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0-glance).
+- Current integration port (CI pending): [integration/extensions-v2.103.0-glance](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0-glance), `65dfe1b7d871cb200e4fd2537fcc0b40e6872ab3`. The prior CI-passed integration commit is `68eddfdee8c378fac0b6c1db513d49c4fafbd67f` (immutable commit, not a floating branch).
 - Previous tested integration baseline: [integration/extensions-v2.103.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0), `62f99349e19e5147c072b3a793c7f5f6dd1584e8`.
-- Exact upstream base: [`8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a`](https://github.com/ulsklyc/yuvomi/commit/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a).
-- Exact core integration baseline: [`68eddfdee8c378fac0b6c1db513d49c4fafbd67f`](https://github.com/iancedev/yuvomi/commit/68eddfdee8c378fac0b6c1db513d49c4fafbd67f).
-- [Audited full diff](https://github.com/iancedev/yuvomi/compare/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a...68eddfdee8c378fac0b6c1db513d49c4fafbd67f): 36 changed paths, including documentation and tests. All original patch behaviors are preserved (four scanner JavaScript modules were ported to TypeScript); one AGENTS.md pointer and eight paths for CORE-005 were added.
-- Upstream port commit: `03e4c5e34e356c503158b2106b59f8bc3a72f0e5` (22 new upstream commits since the previous base; five overlapping files merged and reviewed).
+- Exact upstream base: [`034eb6c51a3f141bf84e1fa7bff6dba5e798c31b`](https://github.com/ulsklyc/yuvomi/commit/034eb6c51a3f141bf84e1fa7bff6dba5e798c31b).
+- Exact core integration baseline: [`65dfe1b7d871cb200e4fd2537fcc0b40e6872ab3`](https://github.com/iancedev/yuvomi/commit/65dfe1b7d871cb200e4fd2537fcc0b40e6872ab3).
+- [Audited full diff](https://github.com/iancedev/yuvomi/compare/034eb6c51a3f141bf84e1fa7bff6dba5e798c31b...65dfe1b7d871cb200e4fd2537fcc0b40e6872ab3): 36 changed paths, including documentation and tests. All original patch behaviors are preserved (four scanner JavaScript modules were ported to TypeScript); one AGENTS.md pointer and eight paths for CORE-005 were added.
+- Upstream port commit: `03e4c5e34e356c503158b2106b59f8bc3a72f0e5` (22 new upstream commits since the previous base; five overlapping files merged and reviewed). Subsequent port `65dfe1b7d871cb200e4fd2537fcc0b40e6872ab3`: 77 upstream commits since the previous base, 16 overlapping patch files, three resolved conflicts; all 36 local changed paths retained. Preserves upstream birthday person filtering, calendar search reset and custom-module access filtering together with URL-only calendar focus and extension navigation grouping. [Combined CI](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52350910577) pending. Failed pre-port compatibility run [52349973039](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52349973039) correctly blocked publication.
 - Pantry Scanner original core commit: [`0d525c52d026b69fc5d561c223373dab3aff0246`](https://github.com/iancedev/yuvomi/commit/0d525c52d026b69fc5d561c223373dab3aff0246), based on upstream v2.100.0. Independent [scanner repository](https://github.com/iancedev/yuvomi-pantry-scanner).
 - Historical combined ports: [v2.100.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.100.0) at `a523de116ec4`; [v2.102.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.102.0) at `15c3d0b6b144`; v2.103.0 port `7eedf0129ccb` and file-ending fix `62f99349e19e`.
 
@@ -242,9 +242,9 @@ repository rather than infer behavior from the core patch.
 
 From a local clone, after fetching the relevant public refs:
 ```sh
-git diff --stat 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a 68eddfdee8c378fac0b6c1db513d49c4fafbd67f
-git diff --name-status 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a 68eddfdee8c378fac0b6c1db513d49c4fafbd67f
-git log --oneline 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a..68eddfdee8c378fac0b6c1db513d49c4fafbd67f
+git diff --stat 034eb6c51a3f141bf84e1fa7bff6dba5e798c31b 65dfe1b7d871cb200e4fd2537fcc0b40e6872ab3
+git diff --name-status 034eb6c51a3f141bf84e1fa7bff6dba5e798c31b 65dfe1b7d871cb200e4fd2537fcc0b40e6872ab3
+git log --oneline 034eb6c51a3f141bf84e1fa7bff6dba5e798c31b..65dfe1b7d871cb200e4fd2537fcc0b40e6872ab3
 ```
 
 For future baselines, substitute the actual reviewed base and local patch
