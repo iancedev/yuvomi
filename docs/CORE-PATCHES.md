@@ -1,15 +1,17 @@
 # Core integration patch registry
 
-Last audited: 2026-12-27. Scope: public Git source in the iancedev/yuvomi
+Last audited: 2026-12-28. Scope: public Git source in the iancedev/yuvomi
 fork, not private deployment configuration or chat history.
 
 ## Baselines
 
 - Upstream: [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi).
-- Active audited integration branch: [integration/extensions-v2.103.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0).
-- Exact upstream base: [`da861f3c3c1fc8a3adba6786f0db5881d6951e99`](https://github.com/ulsklyc/yuvomi/commit/da861f3c3c1fc8a3adba6786f0db5881d6951e99).
-- Exact core integration baseline: [`62f99349e19e5147c072b3a793c7f5f6dd1584e8`](https://github.com/iancedev/yuvomi/commit/62f99349e19e5147c072b3a793c7f5f6dd1584e8).
-- [Audited full diff](https://github.com/iancedev/yuvomi/compare/da861f3c3c1fc8a3adba6786f0db5881d6951e99...62f99349e19e5147c072b3a793c7f5f6dd1584e8): 27 changed paths, including documentation and tests.
+- New audited integration candidate (CI validation pending): [integration/extensions-v2.103.0-glance](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0-glance).
+- Previous tested integration baseline: [integration/extensions-v2.103.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0), `62f99349e19e5147c072b3a793c7f5f6dd1584e8`.
+- Exact upstream base: [`8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a`](https://github.com/ulsklyc/yuvomi/commit/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a).
+- Exact core integration baseline: [`d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`](https://github.com/iancedev/yuvomi/commit/d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2).
+- [Audited full diff](https://github.com/iancedev/yuvomi/compare/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a...d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2): 36 changed paths, including documentation and tests. The original 27 paths are all preserved; one AGENTS.md pointer and eight paths for CORE-005 were added.
+- Upstream port commit: `03e4c5e34e356c503158b2106b59f8bc3a72f0e5` (22 new upstream commits since the previous base; five overlapping files merged and reviewed).
 - Pantry Scanner original core commit: [`0d525c52d026b69fc5d561c223373dab3aff0246`](https://github.com/iancedev/yuvomi/commit/0d525c52d026b69fc5d561c223373dab3aff0246), based on upstream v2.100.0. Independent [scanner repository](https://github.com/iancedev/yuvomi-pantry-scanner).
 - Historical combined ports: [v2.100.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.100.0) at `a523de116ec4`; [v2.102.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.102.0) at `15c3d0b6b144`; v2.103.0 port `7eedf0129ccb` and file-ending fix `62f99349e19e`.
 
@@ -21,7 +23,7 @@ Never substitute a branch name or floating tag for a verified revision.
 
 ## Active local patches
 
-The four entries below cover all 27 changed paths in the audited diff.
+The five entries below cover 35 changed paths in the audited diff; the remaining path is the root `AGENTS.md` registry pointer.
 An entry may span more than one extension; preserve its generic behavior.
 No entry is asserted to be accepted upstream unless an upstream commit/PR
 is recorded.
@@ -137,6 +139,51 @@ focused source banner, not a calendar redesign.
 - Regression gates: calendar, local calendars, defaults, people and
   occurrence overrides; combined browser smoke with ordinary/focused views.
 
+### CORE-005 — Calendar selection in At a Glance (candidate, CI pending)
+
+Purpose: prevent deselected calendars from occupying the native overview's
+limited event rows or its timeline, while preserving the original Family
+widget's unfiltered member data. Generic; does not identify a calendar by
+name or require a specific extension. Commit `d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`.
+
+Files (8):
+- `server/services/calendar-slices.ts`
+- `server/routes/dashboard.js`
+- `server/openapi/schemas/dashboard.ts`
+- `public/pages/dashboard/state.ts`
+- `public/pages/dashboard/events.ts`
+- `public/pages/dashboard/today/timeline.ts`
+- `test/test-dashboard-calendar-selection.js`
+- `test/test-dashboard-today.js`
+
+Contracts:
+- Reuse the native dashboard Calendar widget's persisted calendar
+  multi-selection and validated `events_calendar` keys. With no valid
+  selection, the server and Today behavior remain as before; no extra
+  member read is performed.
+- With a selection, the server adds an optional `glanceEvents` member feed.
+  Apply the existing calendar source predicate before each member's
+  event limit; keep `familyEvents` unfiltered and retain existing
+  authorization, birthday and household/wall behavior. No storage schema
+  change or event mutation.
+- Today combines filtered upcoming events and the selected member feed
+  (even if empty); never falls back to unfiltered Family in selected mode.
+  Localize birthday titles in both feeds, deduplicate as before. Calendar
+  module views and independent extension reads are unchanged.
+- Configuration: use the native Calendar widget options to select included
+  calendars (e.g. all ordinary calendars, omit the presence calendar);
+  hide the Calendar widget again if desired. Options still apply even
+  when hidden. The selection is a whitelist, not an automatic exclusion
+  of future calendars.
+- Regression gates: dashboard calendar selection (API, filtered member cap,
+  unfiltered Family and wall), dashboard today (desktop, mobile, empty
+  selected pool/fallback), calendar slices, dashboard permissions and
+  combined extension smoke suites. CI status pending.
+- Rollback: revert this one feature commit and retain the upstream port;
+  retain prior validated candidate until a new one passes. No data migration.
+- Upstream disposition: generic fix proposed locally; no upstream PR or
+  acceptance recorded.
+
 ## Boundary: features that live in the independent extension, not core
 
 Household Presence's own absence declaration model, slot selection,
@@ -152,11 +199,6 @@ repository rather than infer behavior from the core patch.
 
 ## Pending / not implemented in the audited core
 
-- Apply an appropriate overview calendar-selection mechanism to At a
-  Glance (including both upcoming and family event inputs) so selected
-  excluded calendars do not occupy limited overview slots. Prefer a
-  generic upstream-compatible change; do not hide rows with CSS or change
-  stored events or normal calendar behavior. Design and test before porting.
 - Calendar header spacing: no additional local CSS change is registered.
   Investigate upstream before considering a local workaround.
 
@@ -188,9 +230,9 @@ repository rather than infer behavior from the core patch.
 
 From a local clone, after fetching the relevant public refs:
 ```sh
-git diff --stat da861f3c3c1fc8a3adba6786f0db5881d6951e99 62f99349e19e5147c072b3a793c7f5f6dd1584e8
-git diff --name-status da861f3c3c1fc8a3adba6786f0db5881d6951e99 62f99349e19e5147c072b3a793c7f5f6dd1584e8
-git log --oneline da861f3c3c1fc8a3adba6786f0db5881d6951e99..62f99349e19e5147c072b3a793c7f5f6dd1584e8
+git diff --stat 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2
+git diff --name-status 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2
+git log --oneline 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a..d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2
 ```
 
 For future baselines, substitute the actual reviewed base and local patch
