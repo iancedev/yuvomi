@@ -262,8 +262,12 @@ test('Today calendar selection filters the member pool before its cap without ch
     assert.ok(selected.glanceEvents.some(e => e.id === late), 'selection is applied before the member cap');
     assert.ok(!selected.glanceEvents.some(e => e.title.startsWith('excluded ')));
     const wall = await getJson(`${query(`local:${ARBEIT}`)}&audience=household`);
-    assert.ok(wall.glanceEvents.some(e => e.id === late));
-    assert.ok(!wall.glanceEvents.some(e => e.title.startsWith('excluded ')));
+    // The shared wall intentionally exposes only its original event pool.
+    // Do not widen the household-audience allowlist to expose member data.
+    assert.equal(wall.glanceEvents, undefined);
+    assert.deepEqual(wall.familyEvents, []);
+    assert.ok(wall.upcomingEvents.some(e => e.title.startsWith('selected ')));
+    assert.ok(!wall.upcomingEvents.some(e => e.title.startsWith('excluded ')));
   } finally {
     for (const id of ids) {
       db.prepare('DELETE FROM event_assignments WHERE event_id = ?').run(id);

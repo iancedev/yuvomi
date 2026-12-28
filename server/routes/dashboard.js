@@ -367,7 +367,7 @@ router.get('/', validateRequest(), (req, res) => {
   if (allows('calendar')) {
     Object.assign(result, familyEventsOverviewSlice(d, rowsReader, overviewCtx, {
       userId, members: result.users, includeBirthdays, household: householdAudience, serialize: serializeForViewer,
-      glanceCalendars: eventCalendars,
+      glanceCalendars: householdAudience ? null : eventCalendars,
     }, runSlice));
   }
 
