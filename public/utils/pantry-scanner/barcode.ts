@@ -1,5 +1,5 @@
 /** Supported retail GTIN formats. Never coerce a barcode to a number. */
-export function normalizeBarcode(input) {
+export function normalizeBarcode(input: unknown) {
   if (typeof input !== 'string') return null;
   const code = input.trim();
   if (!/^(?:[0-9]{8}|[0-9]{12}|[0-9]{13})$/.test(code) || /^0+$/.test(code)) {

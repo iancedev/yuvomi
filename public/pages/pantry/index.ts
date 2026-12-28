@@ -26,8 +26,8 @@ import { openItemModal } from './dialogs/item.ts';
 import { openLocationManager } from './dialogs/locations.ts';
 import { onListClick } from './events.ts';
 import { renderList } from './views/list.ts';
-import { beginModalOpen } from '/components/modal.js';
-import { canScanPantry, scannerButtonLabel, launchScanner, consumeScannerResult, authorizeScannerResult } from '/utils/pantry-scanner.js';
+import { beginModalOpen } from '/components/modal/index.ts';
+import { canScanPantry, scannerButtonLabel, launchScanner, consumeScannerResult, authorizeScannerResult } from '/utils/pantry-scanner.ts';
 
 // --------------------------------------------------------
 // Render

@@ -10,7 +10,7 @@ The core patch affects only Pantry:
 - One short-lived, same-tab handoff is consumed after native Pantry data is loaded. Fresh module and session permissions are checked before opening the dialog; the router and modal lifecycle prevent a late response from replacing another page or dialog.
 - The native create dialog receives only validated name, quantity and unit suggestions. Original manual create, edit, category, location, expiry, notes, minimum and native validation remain intact.
 - The existing Pantry POST is the only inventory writer. Optional remember runs separately on success, using server-confirmed name/unit/quantity. Failure cannot retry the native save.
-- `public/utils/pantry-scanner/{barcode,contract,handoff}.js` are version-matched copies of the independent extension's shared protocol files. Update them together when changing the versioned contract. The extension imports no private core paths.
+- `public/utils/pantry-scanner/{barcode,contract,handoff}.ts` are type-annotated ports of the independent extension's shared JS protocol files; integration CI compares the actual program after erasing types and normalizing local import extensions. Update them together when changing the versioned contract. The adapter now imports the upstream modal folder API. The extension imports no private core paths.
 
 The extension provides its own localized keys through the normal extension i18n system. No modification to the 27 core locale files, server API, schema, session, CSP or service worker is required.
 

@@ -29,7 +29,7 @@ import { removeItem } from '../delete.ts';
 import { switchToTake } from './take.ts';
 import { createChoice } from './new-choice.ts';
 import type { PantryItem, PantryItemPayload } from '../types.ts';
-import { nativePrefill, rememberScannerResult } from '/utils/pantry-scanner.js';
+import { nativePrefill, rememberScannerResult } from '/utils/pantry-scanner.ts';
 
 // --------------------------------------------------------
 // Artikel-Formular
