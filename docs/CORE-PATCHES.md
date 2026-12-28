@@ -9,8 +9,8 @@ fork, not private deployment configuration or chat history.
 - New audited integration candidate (CI validation pending): [integration/extensions-v2.103.0-glance](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0-glance).
 - Previous tested integration baseline: [integration/extensions-v2.103.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0), `62f99349e19e5147c072b3a793c7f5f6dd1584e8`.
 - Exact upstream base: [`8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a`](https://github.com/ulsklyc/yuvomi/commit/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a).
-- Exact core integration baseline: [`29824f30171c717177cc5d98e61fd36270612fff`](https://github.com/iancedev/yuvomi/commit/29824f30171c717177cc5d98e61fd36270612fff).
-- [Audited full diff](https://github.com/iancedev/yuvomi/compare/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a...29824f30171c717177cc5d98e61fd36270612fff): 36 changed paths, including documentation and tests. All original patch behaviors are preserved (four scanner JavaScript modules were ported to TypeScript); one AGENTS.md pointer and eight paths for CORE-005 were added.
+- Exact core integration baseline: [`68eddfdee8c378fac0b6c1db513d49c4fafbd67f`](https://github.com/iancedev/yuvomi/commit/68eddfdee8c378fac0b6c1db513d49c4fafbd67f).
+- [Audited full diff](https://github.com/iancedev/yuvomi/compare/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a...68eddfdee8c378fac0b6c1db513d49c4fafbd67f): 36 changed paths, including documentation and tests. All original patch behaviors are preserved (four scanner JavaScript modules were ported to TypeScript); one AGENTS.md pointer and eight paths for CORE-005 were added.
 - Upstream port commit: `03e4c5e34e356c503158b2106b59f8bc3a72f0e5` (22 new upstream commits since the previous base; five overlapping files merged and reviewed).
 - Pantry Scanner original core commit: [`0d525c52d026b69fc5d561c223373dab3aff0246`](https://github.com/iancedev/yuvomi/commit/0d525c52d026b69fc5d561c223373dab3aff0246), based on upstream v2.100.0. Independent [scanner repository](https://github.com/iancedev/yuvomi-pantry-scanner).
 - Historical combined ports: [v2.100.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.100.0) at `a523de116ec4`; [v2.102.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.102.0) at `15c3d0b6b144`; v2.103.0 port `7eedf0129ccb` and file-ending fix `62f99349e19e`.
@@ -32,7 +32,7 @@ is recorded.
 
 Purpose: optional barcode action in native Pantry; open the ordinary create
 dialog using scanner suggestions, without a second inventory writer.
-Introduced by `0d525c52d026`; ported in `7eedf0129ccb` and `29824f30171c717177cc5d98e61fd36270612fff`. The 2026-12-28 port also replaces the removed `/components/modal.js` import with `/components/modal/index.ts` (upstream 51a5a6c9d221) and uses typed frontend sources (upstream 894b3cac1784). The first candidate failed the build on the removed import and was not published. The typed protocol has locally verified executable parity; combined CI rerun pending.
+Introduced by `0d525c52d026`; ported in `7eedf0129ccb` and `29824f30171c717177cc5d98e61fd36270612fff`. The 2026-12-28 port also replaces the removed `/components/modal.js` import with `/components/modal/index.ts` (upstream 51a5a6c9d221) and uses typed frontend sources (upstream 894b3cac1784). The first candidate failed the build on the removed import and was not published. The typed protocol has locally verified executable parity; combined CI rerun passed the build, native coexistence smoke, Pantry UX, parked Pantry, frontend audit and static-copy-list.
 
 Files (9):
 - `public/pages/pantry/index.ts`
@@ -148,7 +148,7 @@ focused source banner, not a calendar redesign.
 Purpose: prevent deselected calendars from occupying the native overview's
 limited event rows or its timeline, while preserving the original Family
 widget's unfiltered member data. Generic; does not identify a calendar by
-name or require a specific extension. Commit `d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`.
+name or require a specific extension. Commits `d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2` and `68eddfdee8c378fac0b6c1db513d49c4fafbd67f`.
 
 Files (8):
 - `server/services/calendar-slices.ts`
@@ -168,7 +168,10 @@ Contracts:
 - With a selection, the server adds an optional `glanceEvents` member feed.
   Apply the existing calendar source predicate before each member's
   event limit; keep `familyEvents` unfiltered and retain existing
-  authorization, birthday and household/wall behavior. No storage schema
+  authorization and birthday behavior. The shared wall keeps its original
+  allowlist (only the already-filtered upcoming event list, no member feed);
+  do not run the additional member read for household-audience requests.
+  No storage schema
   change or event mutation.
 - Today combines filtered upcoming events and the selected member feed
   (even if empty); never falls back to unfiltered Family in selected mode.
@@ -180,10 +183,13 @@ Contracts:
   when hidden. The selection is a whitelist, not an automatic exclusion
   of future calendars.
 - Regression gates: dashboard calendar selection (API, filtered member cap,
-  unfiltered Family and wall), dashboard today (desktop, mobile, empty
+  unfiltered Family, original wall allowlist and filtered wall upcoming events), dashboard today (desktop, mobile, empty
   selected pool/fallback), calendar slices, dashboard permissions and
-  combined extension smoke suites. CI status pending.
-- Rollback: revert the CORE-005 feature commit (`d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`) and retain the upstream and scanner ports;
+  combined extension smoke suites. Run 52201006223 passed the build and
+  coexistence smoke; the wall assertion exposed that the shared wall intentionally
+  omits the member feed. The follow-up preserves that boundary and avoids an
+  unused read. Final combined CI pending.
+- Rollback: revert the CORE-005 follow-up (`68eddfdee8c378fac0b6c1db513d49c4fafbd67f`) and feature commit (`d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`) and retain the upstream and scanner ports;
   retain prior validated candidate until a new one passes. No data migration.
 - Upstream disposition: generic fix proposed locally; no upstream PR or
   acceptance recorded.
@@ -234,9 +240,9 @@ repository rather than infer behavior from the core patch.
 
 From a local clone, after fetching the relevant public refs:
 ```sh
-git diff --stat 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a 29824f30171c717177cc5d98e61fd36270612fff
-git diff --name-status 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a 29824f30171c717177cc5d98e61fd36270612fff
-git log --oneline 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a..29824f30171c717177cc5d98e61fd36270612fff
+git diff --stat 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a 68eddfdee8c378fac0b6c1db513d49c4fafbd67f
+git diff --name-status 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a 68eddfdee8c378fac0b6c1db513d49c4fafbd67f
+git log --oneline 8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a..68eddfdee8c378fac0b6c1db513d49c4fafbd67f
 ```
 
 For future baselines, substitute the actual reviewed base and local patch
