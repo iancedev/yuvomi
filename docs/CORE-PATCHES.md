@@ -6,7 +6,7 @@ fork, not private deployment configuration or chat history.
 ## Baselines
 
 - Upstream: [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi).
-- New audited integration candidate (CI validation pending): [integration/extensions-v2.103.0-glance](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0-glance).
+- New audited integration candidate (CI passed; staging validation pending): [integration/extensions-v2.103.0-glance](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0-glance).
 - Previous tested integration baseline: [integration/extensions-v2.103.0](https://github.com/iancedev/yuvomi/tree/integration/extensions-v2.103.0), `62f99349e19e5147c072b3a793c7f5f6dd1584e8`.
 - Exact upstream base: [`8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a`](https://github.com/ulsklyc/yuvomi/commit/8153f9e74acfa2a9c4d4c05e8bc42dcdf2448b4a).
 - Exact core integration baseline: [`68eddfdee8c378fac0b6c1db513d49c4fafbd67f`](https://github.com/iancedev/yuvomi/commit/68eddfdee8c378fac0b6c1db513d49c4fafbd67f).
@@ -188,7 +188,7 @@ Contracts:
   combined extension smoke suites. Run 52201006223 passed the build and
   coexistence smoke; the wall assertion exposed that the shared wall intentionally
   omits the member feed. The follow-up preserves that boundary and avoids an
-  unused read. Final combined CI [52201867963](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52201867963) passed, including packaging, and independent presence CI [52201867965](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52201867965) passed. Staging validation remains pending; publication workflow [52202797100](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52202797100).
+  unused read. Final combined CI [52201867963](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52201867963) passed, including packaging, and independent presence CI [52201867965](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52201867965) passed. Staging validation remains pending; publication workflow [52202797100](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52202797100) passed. Published immutable candidate: `ghcr.io/iancedev/yuvomi-household-presence@sha256:e4b34b3eef3bfb8926f241a182e71c94984d2daf567b0c2193fb5ff0e114d3e5` (run-specific tag `candidate-52201867963`, not latest).
 - Rollback: revert the CORE-005 follow-up (`68eddfdee8c378fac0b6c1db513d49c4fafbd67f`) and feature commit (`d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`) and retain the upstream and scanner ports;
   retain prior validated candidate until a new one passes. No data migration.
 - Upstream disposition: generic fix proposed locally; no upstream PR or
