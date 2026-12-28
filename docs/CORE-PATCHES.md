@@ -143,7 +143,7 @@ focused source banner, not a calendar redesign.
 - Regression gates: calendar, local calendars, defaults, people and
   occurrence overrides; combined browser smoke with ordinary/focused views.
 
-### CORE-005 — Calendar selection in At a Glance (candidate, CI pending)
+### CORE-005 — Calendar selection in At a Glance (CI passed; staging validation pending)
 
 Purpose: prevent deselected calendars from occupying the native overview's
 limited event rows or its timeline, while preserving the original Family
@@ -188,7 +188,7 @@ Contracts:
   combined extension smoke suites. Run 52201006223 passed the build and
   coexistence smoke; the wall assertion exposed that the shared wall intentionally
   omits the member feed. The follow-up preserves that boundary and avoids an
-  unused read. Final combined CI pending.
+  unused read. Final combined CI [52201867963](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52201867963) passed, including packaging, and independent presence CI [52201867965](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52201867965) passed. Staging validation remains pending; publication workflow [52202797100](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52202797100).
 - Rollback: revert the CORE-005 follow-up (`68eddfdee8c378fac0b6c1db513d49c4fafbd67f`) and feature commit (`d379a8bafae7ab6a89ccfc58aa7009d5833eb5c2`) and retain the upstream and scanner ports;
   retain prior validated candidate until a new one passes. No data migration.
 - Upstream disposition: generic fix proposed locally; no upstream PR or
