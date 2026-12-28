@@ -181,7 +181,9 @@ Contracts:
   calendars (e.g. all ordinary calendars, omit the presence calendar);
   hide the Calendar widget again if desired. Options still apply even
   when hidden. The selection is a whitelist, not an automatic exclusion
-  of future calendars.
+  of future calendars. The native cockpit deliberately suppresses its
+  timeline while the Calendar widget is visible and when there are no
+  timed entries. This is native behavior, not a calendar-filter failure.
 - Regression gates: dashboard calendar selection (API, filtered member cap,
   unfiltered Family, original wall allowlist and filtered wall upcoming events), dashboard today (desktop, mobile, empty
   selected pool/fallback), calendar slices, dashboard permissions and

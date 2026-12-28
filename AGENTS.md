@@ -29,6 +29,10 @@ Before modifying any core or extension code:
 7. Never commit private infrastructure handoffs, addresses, credentials,
    host paths, live data, or other sensitive operational details to this
    public fork. Keep them in an authorized private location.
+8. For module updates, inspect the actual container's persistent module
+   mount; never assume a host path. Verify the bundled checksum and the
+   installed manifest version, back up the previous module and configuration,
+   and leave sibling modules untouched.
 
 The registry branch is documentation-only, **not a deployable integration
 branch**. Do not advance a compatibility workflow's pinned core revision
