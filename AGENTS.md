@@ -33,6 +33,12 @@ Before modifying any core or extension code:
    mount; never assume a host path. Verify the bundled checksum and the
    installed manifest version, back up the previous module and configuration,
    and leave sibling modules untouched.
+9. Keep production and staging independently configured, with separate
+   container projects, persistent data, module mounts, secrets and ports.
+   Staging may be stopped between tests; do not remove its volumes. A new
+   upstream candidate must not replace the operator's approved production
+   digest automatically. Before promotion, back up persistent state and
+   verify a rollback plan, especially when upstream includes migrations.
 
 The registry branch is documentation-only, **not a deployable integration
 branch**. Do not advance a compatibility workflow's pinned core revision
