@@ -183,7 +183,6 @@ export const TABLE_OWNERS: Readonly<Record<string, Owner>> = Object.freeze({
   password_resets: 'auth',
   push_subscriptions: 'delivery',
   quick_links: 'dashboard', // server/scopes.js gates its route under the dashboard key
-  recipe_ingredient_pantry_matches: 'meals',
   recipe_ingredients: 'meals',
   recipe_provider_accounts: 'meals',
   recipes: 'meals',
@@ -222,6 +221,7 @@ export const TABLE_OWNERS: Readonly<Record<string, Owner>> = Object.freeze({
   shopping_move_notices: 'shopping',
   shopping_purchases: 'shopping',
   shopping_stores: 'shopping',
+  shopping_usual_ingredients: 'shopping',
   sign_in_changes: 'auth',
   split_expense_guest_users: 'auth', // an account kind, not budget data
   subscription_categories: 'budget',
@@ -229,6 +229,7 @@ export const TABLE_OWNERS: Readonly<Record<string, Owner>> = Object.freeze({
   subscription_payment_methods: 'budget',
   subscription_payments: 'budget',
   subscription_settings: 'budget',
+  subscription_unbooked_payments: 'budget',
   sync_config: 'core',
   task_assignments: 'tasks',
   task_categories: 'tasks',

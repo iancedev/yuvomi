@@ -105,6 +105,9 @@ export const SHARED_MODULES = [
   // Notes category identity must match in the API and the duplicate-name picker; a pure
   // Unicode normalization.
   'note-category-name',
+  // #3797: the OpenDocument types, and the type of an upload the browser could not name. The
+  // folder-upload plan must accept exactly what the upload route does.
+  'opendocument',
   'pantry-units',
   // #1688: cookability counts and status from confirmed pantry matches only. The server computes
   // it on GET /recipes, POST /recipes and PUT /recipes/:id; the UI recomputes after editing a
@@ -131,6 +134,8 @@ export const SHARED_MODULES = [
   // #2375: which unit a measurement type carries and what converts. The chart calculates with
   // it, the route accepts exactly that and checks the hard limits on the converted value.
   'vital-units',
+  // #3789: fixed yearly day kinds, icons and year-count helper shared by birthdays, calendar and dashboard.
+  'yearly-day-kinds',
 ];
 
 export default {

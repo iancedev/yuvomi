@@ -370,6 +370,7 @@ test('Portionen: der Stepper im Kopf der Zutaten rechnet die Mengen um, Einkaufs
 
     await tap('[data-action="add-to-meals"]', pane());
     const { panel } = await openDialog();
+    at(panel, '[data-action="close-modal"]');
     at(panel, '#plan-date').value = '2026-12-24';
     at(panel, '#plan-type').value = 'lunch';
     await tap('#plan-confirm', panel);
@@ -460,6 +461,9 @@ test('#1507: jedes Feld einer Zutat nennt seine Zeile, auch nach Hinzufuegen und
   await withRecipes({}, async ({ tap, pane, openDialog }) => {
     await tap('#recipes-detail-edit', pane());
     const { panel } = await openDialog();
+    const first = all(panel, '.ingredient-row')[0];
+    assert.deepEqual(all(first, '.ingredient-row__label').map((el) => el.textContent), ['meals.ingredientNamePlaceholder', 'meals.ingredientQtyPlaceholder', 'meals.ingredientCategoryLabel'], 'written out, not only in the placeholder');
+    assert.equal(all(first, '.ingredient-row__qty')[0].getAttribute('placeholder'), 'meals.ingredientQtyExample', 'the quantity shows how to write one');
     const names = (/** @type {string} */ part) => all(panel, `.ingredient-row__${part}`).map((el) => el.getAttribute('aria-label'));
     const places = (/** @type {number} */ n) => Array.from({ length: n }, (_, i) => `meals.ingredientNamePlaceholder ${i + 1}`);
     assert.deepEqual(names('name'), places(3));
@@ -904,6 +908,7 @@ test('#1327: Portionen mit Dezimalkomma, Doppeltipp schreibt einmal, für mich o
     await tap(LOG, pane());
     const { panel } = await openDialog();
     assert.equal(panel.querySelector('#log-person'), null, 'ohne Betreute keine Wahl');
+    at(panel, '[data-action="close-modal"]');
     at(panel, '#log-portions').value = '1,5';
     at(panel, '#log-date').value = '2026-12-01';
     const confirm = at(panel, '#log-confirm');

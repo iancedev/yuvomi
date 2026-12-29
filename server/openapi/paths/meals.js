@@ -158,6 +158,17 @@ export function mealsPaths() {
         requestBody: mealBody({ required: ['date', 'meal_type', 'title'], create: true }),
       })),
     },
+    '/api/v1/meals/feed': {
+      get: op({
+        summary: "Get the calling user's own meal plan ICS feed status",
+        tag: 'Meals',
+        description: 'Response: `{ data: { token, url } }`, `data` null when the feed was never enabled. The feed content is household-wide; the token is personal, so revoking it affects only this one subscription.',
+      }),
+      delete: op({ summary: "Revoke the calling user's own meal plan feed subscription", tag: 'Meals', stateChanging: true }),
+    },
+    '/api/v1/meals/feed/regenerate': {
+      post: op({ summary: 'Issue a new meal plan feed token, invalidating the previous URL', tag: 'Meals', stateChanging: true }),
+    },
     '/api/v1/meals/suggestions': {
       get: withValidationRefusal(op({
         summary: 'Get meal suggestions',
@@ -215,7 +226,7 @@ export function mealsPaths() {
       post: op({
         summary: 'Transfer meal ingredients to shopping list',
         tag: 'Meals',
-        description: 'An open (unchecked) item of the same name on the list - compared trimmed, with whitespace collapsed and case-insensitive - gets the amount of the ingredient added: the same unit is summed, anything else is joined (`2 + 1 pieces`). It is counted in `updated` and named in `updated_items` (`id`, `before`, `after`). An ingredient without an amount, or whose joined amount would exceed 100 characters, leaves the item as it is and is counted in `skipped`. Rows of one name in one transfer become one item. Transfers from a recipe or the pantry do not add amounts, they skip. A meal planned from a recipe gets the recipe ingredients as its own on the first transfer. The response carries `added_ids`, `updated_items` and `ingredient_ids` for POST /api/v1/shopping/items/undo-transfer. ' + 'Creates shopping items, so it requires write access to the `shopping` module in addition to `meals` - a credential scoped to the meal plan alone is refused with 403. ' + TRANSFER_ORDER + HANDOVER_LIMIT_NOTE,
+        description: 'An open (unchecked) item of the same name on the list - compared trimmed, with whitespace collapsed and case-insensitive - gets the amount of the ingredient added: the same unit is summed, anything else is joined (`2 + 1 pieces`). It is counted in `updated` and named in `updated_items` (`id`, `before`, `after`). An ingredient without an amount, or whose joined amount would exceed 100 characters, leaves the item as it is and is counted in `skipped`. Rows of one name in one transfer become one item. Transfers from a recipe or the pantry do not add amounts, they skip. Ingredient names marked as usually at home (#3792) are left out without being marked transferred; when at least one is left out, `usual_skipped` carries their count. A meal planned from a recipe gets the recipe ingredients as its own on the first transfer. The response carries `added_ids`, `updated_items` and `ingredient_ids` for POST /api/v1/shopping/items/undo-transfer. ' + 'Creates shopping items, so it requires write access to the `shopping` module in addition to `meals` - a credential scoped to the meal plan alone is refused with 403. ' + TRANSFER_ORDER + HANDOVER_LIMIT_NOTE,
         params: [mealId()],
         stateChanging: true,
         requestBody: body({ required: ['listId'], properties: { listId: LIST_ID } }),
@@ -226,7 +237,7 @@ export function mealsPaths() {
       post: op({
         summary: 'Transfer weekly meal ingredients to shopping list',
         tag: 'Meals',
-        description: 'An open (unchecked) item of the same name on the list - compared trimmed, with whitespace collapsed and case-insensitive - gets the amount of the ingredient added: the same unit is summed, anything else is joined (`2 + 1 pieces`). It is counted in `updated` and named in `updated_items` (`id`, `before`, `after`). An ingredient without an amount, or whose joined amount would exceed 100 characters, leaves the item as it is and is counted in `skipped`. Rows of one name in one transfer become one item. Transfers from a recipe or the pantry do not add amounts, they skip. Meals planned from a recipe are included (their recipe ingredients become their own). ' + 'Creates shopping items, so it requires write access to the `shopping` module in addition to `meals` - a credential scoped to the meal plan alone is refused with 403. ' + TRANSFER_ORDER + HANDOVER_LIMIT_NOTE,
+        description: 'An open (unchecked) item of the same name on the list - compared trimmed, with whitespace collapsed and case-insensitive - gets the amount of the ingredient added: the same unit is summed, anything else is joined (`2 + 1 pieces`). It is counted in `updated` and named in `updated_items` (`id`, `before`, `after`). An ingredient without an amount, or whose joined amount would exceed 100 characters, leaves the item as it is and is counted in `skipped`. Rows of one name in one transfer become one item. Transfers from a recipe or the pantry do not add amounts, they skip. Ingredient names marked as usually at home (#3792) are left out without being marked transferred; when at least one is left out, `usual_skipped` carries their count. Meals planned from a recipe are included (their recipe ingredients become their own). ' + 'Creates shopping items, so it requires write access to the `shopping` module in addition to `meals` - a credential scoped to the meal plan alone is refused with 403. ' + TRANSFER_ORDER + HANDOVER_LIMIT_NOTE,
         stateChanging: true,
         requestBody: body({
           required: ['listId', 'week'],
@@ -316,7 +327,7 @@ const SELECTED_RECIPE_GONE = '`meals_selected_recipe_not_found` (400, the chosen
 const SHOPPING_WRITE_REQUIRED = '`cross_module_access` (403, the caller has no write access to the shopping module - for API tokens a `shopping:write` scope)';
 const CASE_REASONS = {
   '/api/v1/meals': { post: SELECTED_RECIPE_GONE },
-  '/api/v1/meals/{id}': { put: SELECTED_RECIPE_GONE },
+  '/api/v1/meals/{id}': { put: `${SELECTED_RECIPE_GONE}, \`meals_series_day_taken\` (409, a meal of a weekly series cannot move to a day on which its series has a meal, also one not listed yet)` },
   '/api/v1/meals/apply-plan': { post: SELECTED_RECIPE_GONE },
   '/api/v1/meals/{id}/to-shopping-list': { post: SHOPPING_WRITE_REQUIRED },
   '/api/v1/meals/week-to-shopping-list': { post: SHOPPING_WRITE_REQUIRED },
