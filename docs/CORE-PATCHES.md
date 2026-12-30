@@ -245,9 +245,9 @@ repository rather than infer behavior from the core patch.
 
 From a local clone, after fetching the relevant public refs:
 ```sh
-git diff --stat f3596700a4fc59ca1f3654f6aa0ab588ca768ff8 8044752bb21a261a3961cceb8d2b785451f555cf
-git diff --name-status f3596700a4fc59ca1f3654f6aa0ab588ca768ff8 8044752bb21a261a3961cceb8d2b785451f555cf
-git log --oneline f3596700a4fc59ca1f3654f6aa0ab588ca768ff8..8044752bb21a261a3961cceb8d2b785451f555cf
+git diff --stat bfb2b1c6bc134e51504c9a00fc182943c26fae4a 4a68b168228e6a41900bb80c567a91bd5b8283e0
+git diff --name-status bfb2b1c6bc134e51504c9a00fc182943c26fae4a 4a68b168228e6a41900bb80c567a91bd5b8283e0
+git log --oneline bfb2b1c6bc134e51504c9a00fc182943c26fae4a..4a68b168228e6a41900bb80c567a91bd5b8283e0
 ```
 
 For future baselines, substitute the actual reviewed base and local patch
