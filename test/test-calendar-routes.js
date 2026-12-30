@@ -108,7 +108,6 @@ const baseUrl = await new Promise((r) => server.on('listening', () => r(`http://
 
 test.after(() => server.close());
 
-/** @param {string} method @param {string} route @param {{ actor?: any, body?: any }} [options] */
 async function call(method, route, { actor: a = ADMIN, body } = {}) {
   actor = a;
   const headers = {};
@@ -7258,6 +7257,8 @@ test('#4051: an occurrence stored with its end before its start can be renamed, 
 
 test('CORE-006: calendar assignment and update pushes are personal, opt-in and deduplicated', async () => {
   const { pushService } = await import('../server/services/push.js');
+  // Use the existing JS route helper without changing its inferred legacy signature.
+  const request = /** @type {(method: string, route: string, options: { actor?: typeof ADMIN, body: Record<string, unknown> }) => Promise<{status: number, body: any}>} */ (/** @type {any} */ (call));
   /** @param {number} id */
   const pref = (id) => `calendar_assignment_notifications:user:${id}`;
   /** @param {number} id @param {string} value */
@@ -7269,13 +7270,13 @@ test('CORE-006: calendar assignment and update pushes are personal, opt-in and d
   const drain = () => pushed.splice(0).map((item) => item.id);
   /** @param {number[]} assigned_to @param {Record<string, unknown>} extra */
   const create = async (assigned_to, extra = {}) => {
-    const r = await call('POST', '/', { body: { title: 'CORE-006 event', start_datetime: '2099-12-01T10:00', end_datetime: '2099-12-01T11:00', assigned_to, ...extra } });
+    const r = await request('POST', '/', { body: { title: 'CORE-006 event', start_datetime: '2099-12-01T10:00', end_datetime: '2099-12-01T11:00', assigned_to, ...extra } });
     assert.equal(r.status, 201);
     return Number(r.body.data.id);
   };
   /** @param {number} id @param {Record<string, unknown>} body */
   const edit = async (id, body, who = ADMIN) => {
-    const r = await call('PUT', `/${id}`, { actor: who, body });
+    const r = await request('PUT', `/${id}`, { actor: who, body });
     assert.equal(r.status, 200, JSON.stringify(r.body));
   };
   try {
@@ -7313,10 +7314,10 @@ test('CORE-006: calendar assignment and update pushes are personal, opt-in and d
     }
     const series = await create([MARIA.id], { recurrence_rule: 'FREQ=DAILY;COUNT=4' });
     assert.deepEqual(drain(), [MARIA.id]);
-    const one = await call('PUT', `/${series}/occurrences/2099-12-02`, { body: { title: 'Single occurrence changed', assigned_to: [MARIA.id, TOM.id] } });
+    const one = await request('PUT', `/${series}/occurrences/2099-12-02`, { body: { title: 'Single occurrence changed', assigned_to: [MARIA.id, TOM.id] } });
     assert.equal(one.status, 200, JSON.stringify(one.body));
     assert.deepEqual(drain().sort(), [MARIA.id, TOM.id]);
-    const later = await call('PUT', `/${series}/occurrences/2099-12-03/following`, { body: { title: 'Following changed', assigned_to: [TOM.id] } });
+    const later = await request('PUT', `/${series}/occurrences/2099-12-03/following`, { body: { title: 'Following changed', assigned_to: [TOM.id] } });
     assert.ok([200, 201].includes(later.status), JSON.stringify(later.body));
     assert.deepEqual(drain(), [TOM.id]);
   } finally {
