@@ -157,6 +157,7 @@ function renderPage(container: HTMLElement, user: SettingsUser | null | undefine
     </section>
     <section class="settings-section" id="daily-summary-section"></section>
     <section class="settings-section" id="task-assignment-notice-section"></section>
+    <section class="settings-section" id="calendar-assignment-notice-section"></section>
     <section class="settings-section" id="notification-channels-section"></section>
   `);
   renderChannelShell(container, user);
@@ -502,27 +503,31 @@ async function setupChannelControls(container: HTMLElement, user: SettingsUser |
   }
 }
 
-async function setupTaskAssignmentNotice(section: HTMLElement): Promise<void> {
+async function setupAssignmentNotice(section: HTMLElement, module: 'tasks' | 'calendar', preferences: Promise<any>): Promise<void> {
+  const prefix = module === 'tasks' ? 'task' : 'calendar';
+  const field = `${prefix}_assignment_notifications`;
+  const toggleId = `${prefix}-assignment-notice-toggle`;
+  const errorId = `${prefix}-assignment-notice-error`;
   draw(section, html`
-    <h2 class="settings-section__title">${t('nav.tasks')}</h2>
+    <h2 class="settings-section__title">${t(module === 'tasks' ? 'nav.tasks' : 'nav.calendar')}</h2>
     <div class="row-carrier settings-group">
       ${settingSwitchRowTemplate({
         label: t('settings.taskAssignmentNoticeLabel'),
         disabled: true,
-        attrs: { id: 'task-assignment-notice-toggle', 'aria-describedby': 'task-assignment-notice-error' },
+        attrs: { id: toggleId, 'aria-describedby': errorId },
       })}
     </div>
-    <p class="form-error settings-group__footer" id="task-assignment-notice-error" role="alert" hidden></p>
+    <p class="form-error settings-group__footer" id=${errorId} role="alert" hidden></p>
   `);
-  const toggle = section.querySelector<HTMLInputElement>('#task-assignment-notice-toggle')!;
-  const error = section.querySelector<HTMLElement>('#task-assignment-notice-error')!;
+  const toggle = section.querySelector<HTMLInputElement>(`#${toggleId}`)!;
+  const error = section.querySelector<HTMLElement>(`#${errorId}`)!;
   let saved: boolean;
   const fail = (err: unknown) => {
     error.textContent = errorSentence(err);
     error.hidden = false;
   };
   try {
-    saved = (await api.get('/preferences')).data.task_assignment_notifications === true;
+    saved = (await preferences).data[field] === true;
   } catch (err) {
     fail(err);
     return;
@@ -533,8 +538,8 @@ async function setupTaskAssignmentNotice(section: HTMLElement): Promise<void> {
     toggle.disabled = true;
     error.hidden = true;
     try {
-      saved = (await api.put('/preferences', { task_assignment_notifications: toggle.checked }))
-        .data.task_assignment_notifications === true;
+      saved = (await api.put('/preferences', { [field]: toggle.checked }))
+        .data[field] === true;
     } catch (err) {
       fail(err);
     } finally {
@@ -547,9 +552,11 @@ async function setupTaskAssignmentNotice(section: HTMLElement): Promise<void> {
 export async function render(container: HTMLElement, { user }: SettingsRenderParams = {}) {
   try {
     renderPage(container, user);
+    const preferences = api.get('/preferences');
     await Promise.all([
       setupDailySummary(container.querySelector<HTMLElement>('#daily-summary-section')!),
-      setupTaskAssignmentNotice(container.querySelector<HTMLElement>('#task-assignment-notice-section')!),
+      setupAssignmentNotice(container.querySelector<HTMLElement>('#task-assignment-notice-section')!, 'tasks', preferences),
+      setupAssignmentNotice(container.querySelector<HTMLElement>('#calendar-assignment-notice-section')!, 'calendar', preferences),
       setupChannelControls(container, user),
     ]);
 

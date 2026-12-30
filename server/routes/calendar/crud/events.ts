@@ -7,6 +7,7 @@
 import { validateRequest } from '../../../api/validate-request.ts';
 import * as db from '../../../db.js';
 import { withTx } from '../../../db/tx.ts';
+import { notifyAssignments, eventNoticeChanged } from '../../../services/assignment-notices.js';
 import {
   str,
   color,
@@ -451,6 +452,7 @@ function registerEventCreateRoute(router: any) {
         isAdmin: isAdminRequest(req),
         master: event,
       } as any) });
+      notifyAssignments(database, 'calendar', Number(eventId), Number(userId), [], userIds);
 
       // Ein neuer Termin mit Sync-Ziel geht sofort hinauf (#2565), nicht erst mit
       // dem nächsten Lauf - wie eine Änderung: antworten, danach best effort.
@@ -1238,8 +1240,10 @@ function registerEventUpdateRoute(router: any) {
 
       const plan = eventUpdatePlan(req, input.colorVal);
       let rowBeforeWrite: any = null;
+      let assignmentsBefore: number[] = [];
       const applyUpdate = () => applyEventUpdate(input, plan, attachment, stagedUpload, (stored: any) => {
         rowBeforeWrite = stored;
+        assignmentsBefore = storedEventAssignees(database, id);
       });
 
       // Der einfache Weg braucht keine Kopie und laeuft im ersten Aufruf, ohne
@@ -1301,6 +1305,8 @@ function registerEventUpdateRoute(router: any) {
         isAdmin: isAdminRequest(req),
         master: updated,
       } as any) });
+      notifyAssignments(database, 'calendar', id, Number(getUserId(req)), assignmentsBefore,
+        plan.userIds ?? assignmentsBefore, eventNoticeChanged(rowBeforeWrite ?? event, updated));
 
       // Ein lokaler Termin, der erst jetzt ein Sync-Ziel bekam oder noch auf
       // seinen Upload wartet, geht ebenfalls sofort hinauf (#2565).

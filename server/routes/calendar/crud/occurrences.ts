@@ -5,6 +5,7 @@
  */
 
 import { validateRequest } from '../../../api/validate-request.ts';
+import { notifyAssignments, eventNoticeChanged } from '../../../services/assignment-notices.js';
 import { MAX_REMINDER_OFFSETS } from '../../../services/calendar-fields.js';
 import * as db from '../../../db.js';
 import { str, color, datetime, rrule, MAX_TITLE, MAX_TEXT } from '../../../api/formats.ts';
@@ -26,6 +27,7 @@ import {
   isEligibleLocalSeries,
   linkedOccurrenceChild,
   parseOverrideFields,
+  resolveOccurrence,
   splitSeries,
   truncateSeries,
   upsertOccurrenceOverride,
@@ -75,6 +77,12 @@ import {
  * gelten dessen, sonst die der Serie. Wer das Vorkommen schon entfernt hat,
  * steht damit nicht mehr auf der Bestandsliste.
  */
+function effectiveOccurrence(database: any, master: any, recurrenceId: any) {
+  const child = linkedOccurrenceChild(database, master, recurrenceId, householdTimeZone(database));
+  return child ? resolveOccurrence(database, child, master)
+    : baseOccurrenceFor(master, recurrenceId, householdTimeZone(database));
+}
+
 function storedOccurrenceAssignees(database: any, master: any, recurrenceId: any) {
   // In exakter oder alter Schluesselform gespeichert (#2034).
   const existing = linkedOccurrenceChild(database, master, recurrenceId, householdTimeZone(database));
@@ -492,7 +500,9 @@ function registerOccurrenceUpdateRoute(router: any) {
       // wie sie JETZT stehen (#1358, #2956) - nicht die Zeile von vor dem Upload.
       const current = seriesAfterUpload(seriesId, req);
       assertOccurrenceVisible(db.get(), current, req.params.recurrenceId, actorId);
-      assertNoNewNonMembers(db.get(), mutation.assignments, storedOccurrenceAssignees(db.get(), current, req.params.recurrenceId));
+      const beforeAssignments = storedOccurrenceAssignees(database, current, req.params.recurrenceId);
+      const beforeEvent = effectiveOccurrence(database, current, req.params.recurrenceId);
+      assertNoNewNonMembers(db.get(), mutation.assignments, beforeAssignments);
       assertAttachmentStillChangeable(req, db.get(),
         storedOccurrenceAttachmentDocument(db.get(), current, req.params.recurrenceId),
         { replacementRequested, removalRequested });
@@ -535,6 +545,8 @@ function registerOccurrenceUpdateRoute(router: any) {
           master: current,
         } as any),
       });
+      notifyAssignments(database, 'calendar', Number(result.event.id), Number(actorId), beforeAssignments,
+        mutation.assignments ?? beforeAssignments, eventNoticeChanged(beforeEvent, result.event));
     } catch (err) {
       if (err instanceof CalendarOccurrenceError && !stagedUpload) {
         return sendCalendarOccurrenceError(res, err);
@@ -638,6 +650,9 @@ function registerFollowingUpdateRoute(router: any) {
       const changes = followingChanges(req.body, validated, targets, vIcon);
       const rights = attachmentRights(req);
       let seriesNow = /** @type {any} */ (master);
+      let beforeSeriesAssignments: number[] = [];
+      let beforeOccurrenceAssignments: number[] = [];
+      let beforeOccurrence: any = null;
       const commonOptions = {
         mayWidenAttachment: rights.mayWidenAttachment,
         seriesId,
@@ -673,7 +688,10 @@ function registerFollowingUpdateRoute(router: any) {
           // Je Lauf, synchron nach dem letzten await: alles, wie es JETZT steht (#1358, #2956).
           const run = followingSeriesNow({ seriesId, req, actorId, baseChanges: changes, syncTargetOf }); seriesNow = run.now;
           assertOccurrenceVisible(database, seriesNow, req.params.recurrenceId, actorId);
-          assertNoNewNonMembers(database, mutation.assignments, storedOccurrenceAssignees(database, seriesNow, req.params.recurrenceId));
+          beforeSeriesAssignments = storedEventAssignees(database, Number(seriesNow.id));
+          beforeOccurrenceAssignments = storedOccurrenceAssignees(database, seriesNow, req.params.recurrenceId);
+          beforeOccurrence = effectiveOccurrence(database, seriesNow, req.params.recurrenceId);
+          assertNoNewNonMembers(database, mutation.assignments, beforeOccurrenceAssignments);
           assertAttachmentStillChangeable(req, database,
             storedOccurrenceAttachmentDocument(database, seriesNow, req.params.recurrenceId),
             { replacementRequested, removalRequested });
@@ -690,6 +708,14 @@ function registerFollowingUpdateRoute(router: any) {
           isAdmin,
         } as any),
       });
+      const beforeAssignments = result.wholeSeries ? beforeSeriesAssignments : beforeOccurrenceAssignments;
+      const beforeEvent = result.wholeSeries ? seriesNow : { ...beforeOccurrence, recurrence_rule: seriesNow.recurrence_rule };
+      // A split may adjust the generated recurrence rule even without a user edit.
+      // Only treat it as a change when the request actually supplies a rule.
+      const afterEvent = Object.hasOwn(req.body, 'recurrence_rule') ? result.series
+        : { ...result.series, recurrence_rule: beforeEvent.recurrence_rule };
+      notifyAssignments(database, 'calendar', Number(result.series.id), Number(actorId), beforeAssignments,
+        mutation.assignments ?? beforeAssignments, eventNoticeChanged(beforeEvent, afterEvent));
     } catch (err) {
       const staged = [stagedUpload, ...stagedClones].filter(Boolean);
       if (err instanceof CalendarOccurrenceError && staged.length === 0) {

@@ -7254,3 +7254,66 @@ test('#4051: an occurrence stored with its end before its start can be renamed, 
     assert.ok(renamed.status < 300, `${day}${path}: ${JSON.stringify(renamed.body)}`);
   }
 });
+
+test('CORE-006: calendar assignment and update pushes are personal, opt-in and deduplicated', async () => {
+  const { pushService } = await import('../server/services/push.js');
+  const pref = (id) => `calendar_assignment_notifications:user:${id}`;
+  const set = (id, value) => db.prepare('INSERT OR REPLACE INTO sync_config (key, value) VALUES (?, ?)').run(pref(id), value);
+  const old = pushService.sendPushToUser;
+  const pushed = [];
+  pushService.sendPushToUser = async (_database, id, payload) => { pushed.push({ id: Number(id), payload }); return 1; };
+  const drain = () => pushed.splice(0).map((item) => item.id);
+  const create = async (assigned_to, extra = {}) => {
+    const r = await call('POST', '/', { body: { title: 'CORE-006 event', start_datetime: '2099-12-01T10:00', end_datetime: '2099-12-01T11:00', assigned_to, ...extra } });
+    assert.equal(r.status, 201);
+    return r.body.data.id;
+  };
+  const edit = async (id, body, who = ADMIN) => {
+    const r = await call('PUT', `/${id}`, { actor: who, body });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  };
+  try {
+    await create([MARIA.id]);
+    assert.deepEqual(drain(), [], 'default off');
+    set(MARIA.id, '1'); set(ADMIN.id, '1'); set(TOM.id, '1');
+    const id = await create([ADMIN.id, MARIA.id]);
+    assert.equal(pushed[0]?.payload.url, `/calendar?open=${id}`);
+    assert.ok(!JSON.stringify(pushed[0]?.payload).includes('CORE-006 event'));
+    assert.deepEqual(drain(), [MARIA.id], 'not the actor');
+    await edit(id, { assigned_to: [MARIA.id, ADMIN.id] });
+    assert.deepEqual(drain(), [], 'reorder');
+    await edit(id, { assigned_to: [MARIA.id, TOM.id] });
+    assert.deepEqual(drain(), [TOM.id], 'new assignment only');
+    await edit(id, { title: 'CORE-006 revised' });
+    assert.deepEqual(drain().sort(), [MARIA.id, TOM.id], 'meaningful modification');
+    await edit(id, { title: 'CORE-006 revised' });
+    assert.deepEqual(drain(), [], 'identical save');
+    await edit(id, { color: '#FF0000' });
+    assert.deepEqual(drain(), [], 'cosmetic change');
+    await edit(id, { assigned_to: [MARIA.id] });
+    assert.deepEqual(drain(), [], 'removal of another user');
+    await create([MARIA.id], { visibility: 'private' });
+    assert.deepEqual(drain(), [], 'private event');
+    db.prepare(`
+      INSERT OR REPLACE INTO access_permissions (subject_type, subject_id, resource_type, resource_key, access)
+      VALUES ('user', ?, 'module', 'calendar', 'none')
+    `).run(String(MARIA.id));
+    try {
+      await create([MARIA.id]);
+      assert.deepEqual(drain(), [], 'no module access');
+    } finally {
+      db.prepare("DELETE FROM access_permissions WHERE subject_id = ? AND resource_key = 'calendar'").run(String(MARIA.id));
+    }
+    const series = await create([MARIA.id], { recurrence_rule: 'FREQ=DAILY;COUNT=4' });
+    assert.deepEqual(drain(), [MARIA.id]);
+    const one = await call('PUT', `/${series}/occurrences/2099-12-02`, { body: { title: 'Single occurrence changed', assigned_to: [MARIA.id, TOM.id] } });
+    assert.equal(one.status, 200, JSON.stringify(one.body));
+    assert.deepEqual(drain().sort(), [MARIA.id, TOM.id]);
+    const later = await call('PUT', `/${series}/occurrences/2099-12-03/following`, { body: { title: 'Following changed', assigned_to: [TOM.id] } });
+    assert.ok([200, 201].includes(later.status), JSON.stringify(later.body));
+    assert.deepEqual(drain(), [TOM.id]);
+  } finally {
+    pushService.sendPushToUser = old;
+    db.prepare('DELETE FROM sync_config WHERE key IN (?, ?, ?)').run(pref(ADMIN.id), pref(MARIA.id), pref(TOM.id));
+  }
+});

@@ -1339,7 +1339,7 @@ test('CORE-006: assignment push is opt-in, personal, and sent only to new assign
     return r.body.data.id;
   };
   const update = async (assigned_to) => {
-    const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Edited title', assigned_to } });
+    const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Private title for notification test', assigned_to } });
     assert.equal(r.status, 200);
   };
   try {
@@ -1356,8 +1356,15 @@ test('CORE-006: assignment push is opt-in, personal, and sent only to new assign
     assert.deepEqual(await mentionPushes(async () => {
       const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Ordinary edit' } });
       assert.equal(r.status, 200);
-    }), [], 'omitted assignments');
-    assert.deepEqual(await mentionPushes(async () => update([ALICE])), [], 'removal');
+    }), [BOB], 'meaningful edit with omitted assignments');
+    assert.deepEqual(await mentionPushes(async () => {
+      const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Ordinary edit' } });
+      assert.equal(r.status, 200);
+    }), [], 'identical save');
+    assert.deepEqual(await mentionPushes(async () => {
+      const r = await call('PUT', `/${taskId}`, { as: admin, body: { assigned_to: [ALICE] } });
+      assert.equal(r.status, 200);
+    }), [], 'removal');
     assert.deepEqual(await mentionPushes(async () => update([ALICE, BOB])), [BOB], 'new assignment again');
     assert.deepEqual(await mentionPushes(async () => { await create([BOB], { status: 'done' }); }), [], 'already done');
     assert.deepEqual(await mentionPushes(async () => { await create([BOB], { visibility: 'private' }); }), [], 'private task');

@@ -1155,3 +1155,19 @@ test('CORE-006: task assignment notifications are opt-in and personal', async ()
     cfgDelete(`${key}:user:2`);
   }
 });
+
+test('CORE-006: calendar and task opt-ins are independent', async () => {
+  const user = { role: 'member', userId: 2 };
+  const key = 'calendar_assignment_notifications';
+  try {
+    assert.equal((await get(user)).body.data[key], false);
+    assert.equal((await put({ [key]: true }, user)).body.data[key], true);
+    assert.equal((await get(user)).body.data.task_assignment_notifications, false);
+    assert.equal((await get({ role: 'member', userId: 3 })).body.data[key], false);
+    assert.equal((await put({ [key]: 'true' }, user)).status, 400);
+    assert.equal((await get(user)).body.data[key], true);
+    assert.equal((await put({ [key]: false }, user)).body.data[key], false);
+  } finally {
+    cfgDelete(`${key}:user:2`);
+  }
+});
