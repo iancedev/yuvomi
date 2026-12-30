@@ -71,6 +71,8 @@ export type Preferences = {
   rewards_require_approval?: boolean;
   tasks_subtasks_expanded?: boolean;
   tasks_show_creator?: boolean;
+  task_assignment_notifications?: boolean;
+  calendar_assignment_notifications?: boolean;
   tasks_default_points?: number;
   countdown_grace_days?: number;
   tasks_late_decay_enabled?: boolean;

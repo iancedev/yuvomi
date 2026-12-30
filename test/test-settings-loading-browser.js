@@ -404,6 +404,10 @@ test('a visit reads the preferences once, the next visit anew', async () => {
   assert.equal(await count(), 1, 'two sections of this sheet need them');
   await settings.update('/settings/modules/calendar');
   assert.equal(await count(), 1, 'the next sheet too, and does not ask again');
+  await settings.update('/settings/personal/notifications');
+  await settings.page.waitForSelector('#task-assignment-notice-toggle:not(:disabled)');
+  await settings.page.waitForSelector('#calendar-assignment-notice-toggle:not(:disabled)');
+  assert.equal(await count(), 1, 'CORE-006 notification opt-ins also reuse the shared preferences');
   await settings.draw(TASKS_SHEET, { waitFor: '.settings-leaf' });
   assert.equal(await count(), 1, 'a new visit counts from zero and asks');
 });

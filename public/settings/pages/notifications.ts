@@ -14,6 +14,7 @@ import { emptyStateHTML } from '/utils/empty-state.ts';
 import { getPwaInstallState } from '/utils/pwa-install.ts';
 import { settingSwitchRowTemplate } from '/settings/components.ts';
 import { setupDailySummary } from '/settings/daily-summary.ts';
+import { getPreferences, savePreferences, type Preferences } from '/settings/preferences-cache.ts';
 import { toggleRowHtml } from '/components/toggle-row.ts';
 import type { SettingsRenderParams, SettingsUser } from '/settings/registry.ts';
 
@@ -503,9 +504,9 @@ async function setupChannelControls(container: HTMLElement, user: SettingsUser |
   }
 }
 
-async function setupAssignmentNotice(section: HTMLElement, module: 'tasks' | 'calendar', preferences: Promise<any>): Promise<void> {
+async function setupAssignmentNotice(section: HTMLElement, module: 'tasks' | 'calendar', preferences: Promise<Preferences>): Promise<void> {
   const prefix = module === 'tasks' ? 'task' : 'calendar';
-  const field = `${prefix}_assignment_notifications`;
+  const field = `${prefix}_assignment_notifications` as const;
   const toggleId = `${prefix}-assignment-notice-toggle`;
   const errorId = `${prefix}-assignment-notice-error`;
   draw(section, html`
@@ -527,7 +528,7 @@ async function setupAssignmentNotice(section: HTMLElement, module: 'tasks' | 'ca
     error.hidden = false;
   };
   try {
-    saved = (await preferences).data[field] === true;
+    saved = (await preferences)[field] === true;
   } catch (err) {
     fail(err);
     return;
@@ -538,7 +539,7 @@ async function setupAssignmentNotice(section: HTMLElement, module: 'tasks' | 'ca
     toggle.disabled = true;
     error.hidden = true;
     try {
-      saved = (await api.put('/preferences', { [field]: toggle.checked }))
+      saved = (await savePreferences({ [field]: toggle.checked }))
         .data[field] === true;
     } catch (err) {
       fail(err);
@@ -552,7 +553,7 @@ async function setupAssignmentNotice(section: HTMLElement, module: 'tasks' | 'ca
 export async function render(container: HTMLElement, { user }: SettingsRenderParams = {}) {
   try {
     renderPage(container, user);
-    const preferences = api.get('/preferences');
+    const preferences = getPreferences();
     await Promise.all([
       setupDailySummary(container.querySelector<HTMLElement>('#daily-summary-section')!),
       setupAssignmentNotice(container.querySelector<HTMLElement>('#task-assignment-notice-section')!, 'tasks', preferences),
