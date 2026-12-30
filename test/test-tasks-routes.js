@@ -1328,70 +1328,6 @@ async function mentionPushes(fn, payloads = []) {
   return pushed;
 }
 
-test('CORE-006: assignment push is opt-in, personal, and sent only to new assignees', async () => {
-  const admin = { id: ALICE, role: 'admin' };
-  const key = (id) => `task_assignment_notifications:user:${id}`;
-  const setting = (id, value) => db.prepare('INSERT OR REPLACE INTO sync_config (key, value) VALUES (?, ?)').run(key(id), value);
-  let taskId;
-  const create = async (assigned_to, extra = {}) => {
-    const r = await call('POST', '/', { as: admin, body: { title: 'Private title for notification test', assigned_to, ...extra } });
-    assert.equal(r.status, 201);
-    return r.body.data.id;
-  };
-  const update = async (assigned_to) => {
-    const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Private title for notification test', assigned_to } });
-    assert.equal(r.status, 200);
-  };
-  try {
-    assert.deepEqual(await mentionPushes(async () => { await create([BOB]); }), [], 'default off');
-    setting(BOB, '1');
-    setting(ALICE, '1');
-    /** @type {Record<string, unknown>[]} */
-    const payloads = [];
-    assert.deepEqual(await mentionPushes(async () => { taskId = await create([ALICE, BOB]); }, payloads), [BOB]);
-    assert.equal(payloads[0].url, `/tasks?open=${taskId}`);
-    assert.equal(payloads[0].tag, `task-assignment-${taskId}`);
-    assert.ok(!JSON.stringify(payloads[0]).includes('Private title'));
-    assert.deepEqual(await mentionPushes(async () => update([BOB, ALICE])), [], 'reorder is not reassignment');
-    assert.deepEqual(await mentionPushes(async () => {
-      const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Ordinary edit' } });
-      assert.equal(r.status, 200);
-    }), [BOB], 'meaningful edit with omitted assignments');
-    assert.deepEqual(await mentionPushes(async () => {
-      const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Ordinary edit' } });
-      assert.equal(r.status, 200);
-    }), [], 'identical save');
-    assert.deepEqual(await mentionPushes(async () => {
-      const r = await call('PUT', `/${taskId}`, { as: admin, body: { assigned_to: [ALICE] } });
-      assert.equal(r.status, 200);
-    }), [], 'removal');
-    assert.deepEqual(await mentionPushes(async () => update([ALICE, BOB])), [BOB], 'new assignment again');
-    assert.deepEqual(await mentionPushes(async () => { await create([BOB], { status: 'done' }); }), [], 'already done');
-    assert.deepEqual(await mentionPushes(async () => { await create([BOB], { visibility: 'private' }); }), [], 'private task');
-    const parent = await create([], { visibility: 'private' });
-    assert.deepEqual(await mentionPushes(async () => { await create([BOB], { parent_task_id: parent }); }), [], 'invisible parent');
-    db.prepare(`
-      INSERT OR REPLACE INTO access_permissions (subject_type, subject_id, resource_type, resource_key, access)
-      VALUES ('user', ?, 'module', 'tasks', 'none')
-    `).run(String(BOB));
-    try {
-      assert.deepEqual(await mentionPushes(async () => { await create([BOB]); }), [], 'no module access');
-    } finally {
-      db.prepare("DELETE FROM access_permissions WHERE subject_id = ? AND resource_key = 'tasks'").run(String(BOB));
-    }
-    const original = pushService.sendPushToUser;
-    pushService.sendPushToUser = async () => { throw new Error('test delivery failure'); };
-    try {
-      const saved = await create([BOB]);
-      assert.ok(db.prepare('SELECT id FROM tasks WHERE id = ?').get(saved), 'delivery does not roll back creation');
-    } finally {
-      pushService.sendPushToUser = original;
-    }
-  } finally {
-    db.prepare('DELETE FROM sync_config WHERE key IN (?, ?)').run(key(ALICE), key(BOB));
-  }
-});
-
 test('Kommentare: wem das Modul entzogen ist, bekommt keine Erwähnungs-Meldung', async () => {
   // Sichtbarkeit der Zeile ist nicht die einzige Hürde: wem das Aufgaben-Modul
   // auf `none` steht, der kommt an die Aufgabe gar nicht heran - und bekäme mit
@@ -2499,3 +2435,72 @@ test('synced_list: no address and no account id in the new fields (#3800)', asyn
     assert.doesNotMatch(JSON.stringify(answer), /dav/);
   }
 });
+
+test('CORE-006: assignment push is opt-in, personal, and sent only to new assignees', async () => {
+  const admin = { id: ALICE, role: 'admin' };
+  /** @param {number | bigint} id */
+  const key = (id) => `task_assignment_notifications:user:${id}`;
+  /** @param {number | bigint} id @param {string} value */
+  const setting = (id, value) => db.prepare('INSERT OR REPLACE INTO sync_config (key, value) VALUES (?, ?)').run(key(id), value);
+  let taskId = 0;
+  /** @param {(number | bigint)[]} assigned_to @param {Record<string, unknown>} extra */
+  const create = async (assigned_to, extra = {}) => {
+    const r = await call('POST', '/', { as: admin, body: { title: 'Private title for notification test', assigned_to: assigned_to.map(Number), ...extra } });
+    assert.equal(r.status, 201);
+    return Number(r.body.data.id);
+  };
+  /** @param {(number | bigint)[]} assigned_to */
+  const update = async (assigned_to) => {
+    const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Private title for notification test', assigned_to: assigned_to.map(Number) } });
+    assert.equal(r.status, 200);
+  };
+  try {
+    assert.deepEqual(await mentionPushes(async () => { await create([BOB]); }), [], 'default off');
+    setting(BOB, '1');
+    setting(ALICE, '1');
+    /** @type {Record<string, unknown>[]} */
+    const payloads = [];
+    assert.deepEqual(await mentionPushes(async () => { taskId = await create([ALICE, BOB]); }, payloads), [BOB]);
+    assert.equal(payloads[0].url, `/tasks?open=${taskId}`);
+    assert.equal(payloads[0].tag, `task-assignment-${taskId}`);
+    assert.ok(!JSON.stringify(payloads[0]).includes('Private title'));
+    assert.deepEqual(await mentionPushes(async () => update([BOB, ALICE])), [], 'reorder is not reassignment');
+    assert.deepEqual(await mentionPushes(async () => {
+      const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Ordinary edit' } });
+      assert.equal(r.status, 200);
+    }), [BOB], 'meaningful edit with omitted assignments');
+    assert.deepEqual(await mentionPushes(async () => {
+      const r = await call('PUT', `/${taskId}`, { as: admin, body: { title: 'Ordinary edit' } });
+      assert.equal(r.status, 200);
+    }), [], 'identical save');
+    assert.deepEqual(await mentionPushes(async () => {
+      const r = await call('PUT', `/${taskId}`, { as: admin, body: { assigned_to: [Number(ALICE)] } });
+      assert.equal(r.status, 200);
+    }), [], 'removal');
+    assert.deepEqual(await mentionPushes(async () => update([ALICE, BOB])), [BOB], 'new assignment again');
+    assert.deepEqual(await mentionPushes(async () => { await create([BOB], { status: 'done' }); }), [], 'already done');
+    assert.deepEqual(await mentionPushes(async () => { await create([BOB], { visibility: 'private' }); }), [], 'private task');
+    const parent = await create([], { visibility: 'private' });
+    assert.deepEqual(await mentionPushes(async () => { await create([BOB], { parent_task_id: parent }); }), [], 'invisible parent');
+    db.prepare(`
+      INSERT OR REPLACE INTO access_permissions (subject_type, subject_id, resource_type, resource_key, access)
+      VALUES ('user', ?, 'module', 'tasks', 'none')
+    `).run(String(BOB));
+    try {
+      assert.deepEqual(await mentionPushes(async () => { await create([BOB]); }), [], 'no module access');
+    } finally {
+      db.prepare("DELETE FROM access_permissions WHERE subject_id = ? AND resource_key = 'tasks'").run(String(BOB));
+    }
+    const original = pushService.sendPushToUser;
+    pushService.sendPushToUser = async () => { throw new Error('test delivery failure'); };
+    try {
+      const saved = await create([BOB]);
+      assert.ok(db.prepare('SELECT id FROM tasks WHERE id = ?').get(saved), 'delivery does not roll back creation');
+    } finally {
+      pushService.sendPushToUser = original;
+    }
+  } finally {
+    db.prepare('DELETE FROM sync_config WHERE key IN (?, ?)').run(key(ALICE), key(BOB));
+  }
+});
+

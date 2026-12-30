@@ -108,6 +108,7 @@ const baseUrl = await new Promise((r) => server.on('listening', () => r(`http://
 
 test.after(() => server.close());
 
+/** @param {string} method @param {string} route @param {{ actor?: any, body?: any }} [options] */
 async function call(method, route, { actor: a = ADMIN, body } = {}) {
   actor = a;
   const headers = {};
@@ -7257,17 +7258,22 @@ test('#4051: an occurrence stored with its end before its start can be renamed, 
 
 test('CORE-006: calendar assignment and update pushes are personal, opt-in and deduplicated', async () => {
   const { pushService } = await import('../server/services/push.js');
+  /** @param {number} id */
   const pref = (id) => `calendar_assignment_notifications:user:${id}`;
+  /** @param {number} id @param {string} value */
   const set = (id, value) => db.prepare('INSERT OR REPLACE INTO sync_config (key, value) VALUES (?, ?)').run(pref(id), value);
   const old = pushService.sendPushToUser;
+  /** @type {{ id: number, payload: Record<string, unknown> }[]} */
   const pushed = [];
   pushService.sendPushToUser = async (_database, id, payload) => { pushed.push({ id: Number(id), payload }); return 1; };
   const drain = () => pushed.splice(0).map((item) => item.id);
+  /** @param {number[]} assigned_to @param {Record<string, unknown>} extra */
   const create = async (assigned_to, extra = {}) => {
     const r = await call('POST', '/', { body: { title: 'CORE-006 event', start_datetime: '2099-12-01T10:00', end_datetime: '2099-12-01T11:00', assigned_to, ...extra } });
     assert.equal(r.status, 201);
-    return r.body.data.id;
+    return Number(r.body.data.id);
   };
+  /** @param {number} id @param {Record<string, unknown>} body */
   const edit = async (id, body, who = ADMIN) => {
     const r = await call('PUT', `/${id}`, { actor: who, body });
     assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -7277,8 +7283,9 @@ test('CORE-006: calendar assignment and update pushes are personal, opt-in and d
     assert.deepEqual(drain(), [], 'default off');
     set(MARIA.id, '1'); set(ADMIN.id, '1'); set(TOM.id, '1');
     const id = await create([ADMIN.id, MARIA.id]);
-    assert.equal(pushed[0]?.payload.url, `/calendar?open=${id}`);
-    assert.ok(!JSON.stringify(pushed[0]?.payload).includes('CORE-006 event'));
+    assert.ok(pushed[0]);
+    assert.equal(pushed[0].payload.url, `/calendar?open=${id}`);
+    assert.ok(!JSON.stringify(pushed[0].payload).includes('CORE-006 event'));
     assert.deepEqual(drain(), [MARIA.id], 'not the actor');
     await edit(id, { assigned_to: [MARIA.id, ADMIN.id] });
     assert.deepEqual(drain(), [], 'reorder');

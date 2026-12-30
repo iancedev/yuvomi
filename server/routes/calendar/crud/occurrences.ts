@@ -80,7 +80,7 @@ import {
 function effectiveOccurrence(database: any, master: any, recurrenceId: any) {
   const child = linkedOccurrenceChild(database, master, recurrenceId, householdTimeZone(database));
   return child ? resolveOccurrence(database, child, master)
-    : baseOccurrenceFor(master, recurrenceId, householdTimeZone(database));
+    : baseOccurrenceFor(master, recurrenceId, householdTimeZone(database) as any);
 }
 
 function storedOccurrenceAssignees(database: any, master: any, recurrenceId: any) {
