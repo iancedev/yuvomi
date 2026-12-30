@@ -229,7 +229,22 @@ repository rather than infer behavior from the core patch.
   require review, even if the merge was clean. Preserve shared contracts.
 - If upstream implements an equivalent feature, verify behavioral parity
   and remove the local patch explicitly; record the upstream commit and
-  retirement. Do not retain duplicate implementations.
+  retirement. Do not retain duplicate implementations. Verify the native
+  implementation on a pristine upstream checkout, including permissions,
+  data compatibility, the module contracts and regressions before retiring
+  an adapter. Record partial equivalence and retain only the missing behavior.
+- The [combined compatibility workflow](https://github.com/iancedev/yuvomi-household-presence/blob/main/.github/workflows/upstream-compatibility.yml)
+  now fails closed BEFORE merging if upstream changes any locally patched
+  path (including clean merges), or if its merge base differs from the
+  audited upstream SHA. It lists changed-path overlap and recent upstream
+  commits in its run summary. After a non-overlapping merge, it compares
+  the resulting local path inventory against the pre-merge patch inventory;
+  unexpected added or missing paths block publication. Advance the audited
+  upstream SHA, core pin and provenance together after manual review. This
+  is a conservative file-level guard, not a proof of semantic equivalence.
+  New upstream functionality may land in previously untouched files; inspect
+  changelog, PRs and existing patch contracts before every promotion even
+  when the automated guard is green.
 - For conflict resolution: inspect upstream changes, preserve both
   extensions and newer native semantics, update the exact integration
   baseline only after both suites pass. Never assume a clean merge is
@@ -238,8 +253,28 @@ repository rather than infer behavior from the core patch.
 - Production backups are a mandatory release gate for every update, including module-only updates. Before changing anything, resolve the live Compose configuration, image digests and mounts. Quiesce all writers; create authenticated/private, timestamped archives of persistent database, documents, backups, modules and scanner data; retain configuration and required encryption/session secrets privately, with access restricted to the operator. Verify archive integrity and hashes, record versions and the previous images, and verify a recovery procedure that restores data and code together. Prefer an isolated restore rehearsal before migrations. Do not copy staging data into production or change permissions/expose secrets. Do not deploy if a backup fails, and do not assume earlier permission to discard test data applies to live state. Keep at least the last known-good pre-update backup and an independent protected copy; do not prune automatically.
 - A docs-only registry commit is not a tested core change. This registry is
   an index and set of working rules; Git diffs/commit hashes and candidate
-  provenance remain authoritative. It does not yet automatically enforce
-  patch coverage in CI.
+  provenance remain authoritative. CI enforces the audited path inventory, not semantic feature parity.
+
+## Upstream feature absorption watch
+
+Review each active patch ID above when an upstream release or main update
+arrives; link relevant upstream issues/PRs even before an equivalent ships.
+A mere keyword match or issue closure does not establish feature parity.
+As of 2026-12-30, no equivalent to retire has been demonstrated.
+
+- Household Presence: [Family status #1591](https://github.com/ulsklyc/yuvomi/issues/1591)
+  is related but does not establish scheduled lunch/dinner/overnight absence
+  and exception-only calendar behavior.
+- Pantry Scanner: [household product stock model #1448](https://github.com/ulsklyc/yuvomi/issues/1448)
+  is related to the data model; it does not demonstrate barcode scanning,
+  catalog/lookup or native Pantry handoff parity.
+- CORE-002/003: watch module SDK, manifest, native navigation and quick-create
+  changes; retire hooks independently if upstream implements them.
+- CORE-004/005: watch native calendar deep links/source selection and dashboard
+  feed filters; verify URL-only scoping and ordinary timeline behavior.
+- For future immediate task-assignment notifications, check the native task
+  create/update path, personal push delivery and notification preferences
+  before adding or porting any patch. No notification patch is active yet.
 
 ## Audit commands
 
