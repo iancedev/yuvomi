@@ -124,8 +124,10 @@ export const TABLE_OWNERS: Readonly<Record<string, Owner>> = Object.freeze({
   google_calendar_selection: 'calendar',
   health_activities: 'health',
   health_care_grants: 'health',
+  health_changes: 'health',
   health_fasting_settings: 'health',
   health_fasts: 'health',
+  health_feed_state: 'health',
   health_lab_reports: 'health',
   health_lab_results: 'health',
   health_nutrition_entries: 'health',
@@ -168,6 +170,10 @@ export const TABLE_OWNERS: Readonly<Record<string, Owner>> = Object.freeze({
   notes: 'notes',
   notification_channels: 'delivery',
   notification_deliveries: 'delivery',
+  oauth_clients: 'auth', // the AI apps an administrator registered by hand (#4175)
+  oauth_connections: 'auth', // the consent of a person to an AI app
+  oauth_records: 'auth', // codes, tokens and running requests, keys hashed
+  oauth_signing_key: 'auth',
   outlook_accounts: 'calendar',
   outlook_calendar_selection: 'calendar',
   outlook_event_links: 'calendar',

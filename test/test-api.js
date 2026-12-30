@@ -871,7 +871,7 @@ const REASONS_READ_BY_A_PAGE = new Map([
   ['paperless_personal_token_required', 'components/paperless-folders.ts'],
   ['paperless_dms_forbidden', 'components/paperless-folders.ts'],
   ['ATTACHMENT_CHANGE_REFUSED', 'pages/calendar/series-scope.ts'],
-  ['ATTACHMENT_UPLOAD_REFUSED', 'pages/calendar/series-scope.ts'],
+  ['ATTACHMENT_UPLOAD_REFUSED', 'pages/calendar/series-scope.ts'], ['ai_connect_not_allowed', 'pages/connect/model.ts'],
   // Ein Mitglied loescht einen Kalender, den ein Admin exportiert (#1909): das
   // Mitglied sieht den Abo-Link nicht, die Verwaltung sagt es ihm.
   ['calendar_feed_admin_only', 'pages/calendar/local-calendars.ts'],
@@ -1043,9 +1043,9 @@ const REASONS_PASSED_THROUGH = new Map([
   ['routes/rewards.js: row.note', { sites: 1, at403: [], why: 'Buchungstext im Taschengeldkonto (#1734), keine Antwort' }],
   // Eingabefehler am Taschengeld (#1734): der einzige Grund ist `currency_mismatch`, immer an einer 400.
   ['routes/rewards.js: input.reason', { sites: 1, at403: [], why: 'feste 400' }],
+  ['routes/recipes.js: err.reason', { sites: 1, at403: [], why: 'nie 403' }], // RecipeUrlImportError (#1890): 400, 422, 502, 504
   ['services/reward-money.js: err.reason', { sites: 1, at403: [], why: 'Rueckgabe an die Route, dort feste 400' }],
-  ['services/ics-parser.js: !uid ? \'missing UID\' : \'missing or unparsable DTSTART\'', { sites: 1, at403: [],
-    why: 'onSkip fuers Log, keine Antwort' }],
+  ['services/ics-parser.js: !uid ? \'missing UID\' : \'missing or unparsable DTSTART\'', { sites: 1, at403: [], why: 'onSkip fuers Log, keine Antwort' }],
 ]);
 
 /**
