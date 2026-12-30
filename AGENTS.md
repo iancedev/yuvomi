@@ -39,6 +39,13 @@ Before modifying any core or extension code:
    upstream candidate must not replace the operator's approved production
    digest automatically. Before promotion, back up persistent state and
    verify a rollback plan, especially when upstream includes migrations.
+10. Every production update requires a verified pre-update backup of all live
+    persistent state (database, documents, modules, scanner catalog and other
+    persistent mounts), configuration, and necessary secrets, with writers
+    quiesced and access restricted. Keep a protected independent copy and
+    a matching old image/configuration. Check archive hashes and recovery
+    before promotion; restore data and code together after an incompatible
+    migration. Never reuse a test-data deletion waiver for production.
 
 The registry branch is documentation-only, **not a deployable integration
 branch**. Do not advance a compatibility workflow's pinned core revision
