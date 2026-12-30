@@ -945,14 +945,14 @@ export async function processDueNotifications(activeDb, {
  *
  * @param {any} activeDb
  * @param {number} userId
- * @param {{ module: string, payload: Record<string, string | boolean> }} message
+ * @param {{ module: string, payload: Record<string, string | boolean>, pushOnly?: boolean }} message
  */
-export async function sendPersonalNotice(activeDb, userId, { module, payload }) {
+export async function sendPersonalNotice(activeDb, userId, { module, payload, pushOnly = false }) {
   if (householdDisabledModules(activeDb).has(module)) return;
   if (!isHouseholdMember(activeDb, userId)) return;
   if (!authorize(actorForUser(activeDb, userId), 'receive', { module }).allowed) return;
 
-  const channels = createNotificationChannelStore({ db: activeDb })
+  const channels = pushOnly ? [] : createNotificationChannelStore({ db: activeDb })
     .listEnabledChannelsForUser(userId)
     .flatMap((channel) => (channel?.scope === 'user' ? [channel] : []));
   const results = await Promise.allSettled([

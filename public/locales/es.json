@@ -3452,6 +3452,8 @@
         "dailySummaryLabel": "Enviar un resumen diario",
         "dailySummaryDescription": "Una vez al día, tus eventos y las tareas que vencen hoy, en cada dispositivo con las notificaciones push activadas. Los días vacíos no se envía nada. El texto puede verse en la pantalla de bloqueo.",
         "dailySummaryTimeLabel": "Hora",
+        "taskAssignmentNoticeLabel": "Avisarme cuando alguien me asigne una tarea",
+        "taskAssignmentNoticeBody": "Te han asignado una tarea.",
         "notificationChannelsTitle": "Canales del hogar",
         "notificationChannelsDescription": "Los administradores pueden añadir canales que reciban recordatorios además de Web Push.",
         "notificationChannelAdd": "Añadir canal",

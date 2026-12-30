@@ -3687,6 +3687,8 @@
         "dailySummaryLabel": "Wysyłaj podsumowanie dnia",
         "dailySummaryDescription": "Raz dziennie Twoje dzisiejsze wydarzenia i zadania z terminem na dziś, na każde urządzenie z włączonym push. W puste dni nic nie przychodzi. Tekst może pojawić się na ekranie blokady.",
         "dailySummaryTimeLabel": "Godzina",
+        "taskAssignmentNoticeLabel": "Powiadamiaj mnie, gdy ktoś przypisze mi zadanie",
+        "taskAssignmentNoticeBody": "Przypisano Ci zadanie.",
         "notificationChannelsTitle": "Kanały domowe",
         "notificationChannelsDescription": "Administratorzy mogą dodawać kanały, które otrzymują przypomnienia oprócz Web Push.",
         "notificationChannelAdd": "Dodaj kanał",

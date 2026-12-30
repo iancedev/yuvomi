@@ -3471,6 +3471,8 @@
         "dailySummaryLabel": "하루 요약 보내기",
         "dailySummaryDescription": "하루에 한 번, 오늘 일정과 오늘 마감인 할 일을 푸시가 켜진 모든 기기로 보냅니다. 아무것도 없는 날에는 보내지 않습니다. 내용이 잠금 화면에 표시될 수 있습니다.",
         "dailySummaryTimeLabel": "시간",
+        "taskAssignmentNoticeLabel": "다른 사람이 나에게 할 일을 배정하면 알림 받기",
+        "taskAssignmentNoticeBody": "할 일이 배정되었습니다.",
         "notificationChannelsTitle": "가구 채널",
         "notificationChannelsDescription": "관리자는 웹 푸시에 더해 알림을 받는 채널을 추가할 수 있습니다.",
         "notificationChannelAdd": "채널 추가",

@@ -3668,6 +3668,8 @@
         "dailySummaryLabel": "Надсилати підсумок дня",
         "dailySummaryDescription": "Раз на день ваші події та завдання з терміном на сьогодні, на кожен пристрій з увімкненими push-сповіщеннями. У порожні дні нічого не надходить. Текст може бути видно на екрані блокування.",
         "dailySummaryTimeLabel": "Час",
+        "taskAssignmentNoticeLabel": "Сповіщати мене, коли хтось призначає мені завдання",
+        "taskAssignmentNoticeBody": "Вам призначено завдання.",
         "notificationChannelsTitle": "Канали домогосподарства",
         "notificationChannelsDescription": "Адміністратори можуть додавати канали, які отримують нагадування на додачу до Web Push.",
         "notificationChannelAdd": "Додати канал",

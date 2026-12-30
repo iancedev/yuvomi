@@ -911,6 +911,7 @@ const ENTRIES: readonly Entry[] = [
     },
   },
   personalFlag('tasks_default_locked', 'tasks_default_locked', 'tasks_default_locked must be a boolean.'),
+  personalFlag('task_assignment_notifications', 'task_assignment_notifications', 'task_assignment_notifications must be a boolean.'),
   // Which quick-start templates the shift plan shows - like disabled_modules
   // household-wide and admin-only, not per user like hidden_modules: the
   // templates create shared shift types. Checked at the very top, before any
@@ -1306,7 +1307,7 @@ const ANSWER_ORDER = [
   'health_cycle_enabled', 'health_cycle_enabled_user', 'health_cycle_effective',
   'health_prevention_notify_caregivers', 'rewards_require_approval', 'tasks_subtasks_expanded',
   'tasks_show_creator', 'tasks_default_points', 'countdown_grace_days', 'tasks_late_decay_enabled',
-  'tasks_default_target', 'tasks_default_visibility', 'tasks_default_locked', 'schedule_hidden_templates',
+  'tasks_default_target', 'tasks_default_visibility', 'tasks_default_locked', 'task_assignment_notifications', 'schedule_hidden_templates',
   'weather_provider', 'weather_lat', 'weather_lon', 'weather_city', 'weather_units', 'weather_auto_locate',
   'weather_user',
   'holiday_country', 'holiday_subdivision', 'holiday_group', 'holiday_show_public', 'holiday_show_school',

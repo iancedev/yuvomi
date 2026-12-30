@@ -3489,6 +3489,8 @@
         "dailySummaryLabel": "Envia un resum diari",
         "dailySummaryDescription": "Un cop al dia, els teus esdeveniments i les tasques que vencen avui, a tots els dispositius que tinguin les notificacions push activades. Els dies sense res no s'envia. El text es pot veure a la pantalla de bloqueig.",
         "dailySummaryTimeLabel": "Hora",
+        "taskAssignmentNoticeLabel": "Avisa'm quan algú m'assigni una tasca",
+        "taskAssignmentNoticeBody": "T'han assignat una tasca.",
         "notificationChannelsTitle": "Canals de la llar",
         "notificationChannelsDescription": "Els administradors poden afegir canals que reben recordatoris a més del Web Push.",
         "notificationChannelAdd": "Afegeix un canal",

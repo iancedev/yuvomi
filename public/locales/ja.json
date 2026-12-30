@@ -3452,6 +3452,8 @@
         "dailySummaryLabel": "今日のまとめを送信",
         "dailySummaryDescription": "1 日 1 回、今日の予定と今日が期限のタスクを、プッシュが有効なすべてのデバイスに送ります。何もない日は送信しません。内容がロック画面に表示されることがあります。",
         "dailySummaryTimeLabel": "時刻",
+        "taskAssignmentNoticeLabel": "誰かが自分にタスクを割り当てたら通知する",
+        "taskAssignmentNoticeBody": "タスクが割り当てられました。",
         "notificationChannelsTitle": "世帯チャンネル",
         "notificationChannelsDescription": "管理者は、Web プッシュに加えてリマインダーを受け取るチャンネルを追加できます。",
         "notificationChannelAdd": "チャンネルを追加",

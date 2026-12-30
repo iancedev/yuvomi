@@ -8,6 +8,7 @@ import * as db from '../../db.js';
 import { withTx } from '../../db/tx.ts';
 import { documentViewer } from '../../services/document-links.js';
 import { syncTaskRewards } from '../../services/rewards.js';
+import { notifyTaskAssignments } from '../../services/task-assignment-notices.js';
 import {
   nextRotationEntry,
   setRotation,
@@ -721,6 +722,7 @@ export function registerTaskCreateRoute(router: any) {
     attachTags([task]);
     attachRotation([task]);
     res.status(201).json({ data: task });
+    notifyTaskAssignments(db.get(), Number(taskId), Number(req.authUserId || req.session.userId), [], userIds);
     if (syncTarget) pushToCalDAV('Neue Aufgabe');
   });
 }
@@ -1068,6 +1070,7 @@ export function registerTaskUpdateRoute(router: any) {
     updated.reminders_removed_own = remindersRemovedOwn;
 
     res.json({ data: updated });
+    notifyTaskAssignments(db.get(), Number(task.id), Number(req.authUserId || req.session.userId), assignedBefore, userIds);
 
     if (pending || undone || syncTarget || spawned) pushToCalDAV('Änderung');
   });

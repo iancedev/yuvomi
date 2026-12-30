@@ -3452,6 +3452,8 @@
         "dailySummaryLabel": "Enviar um resumo do dia",
         "dailySummaryDescription": "Uma vez por dia, os seus eventos e as tarefas com prazo para hoje, em cada dispositivo com push ativado. Nada é enviado em dias vazios. O texto pode aparecer no ecrã de bloqueio.",
         "dailySummaryTimeLabel": "Horário",
+        "taskAssignmentNoticeLabel": "Notificar-me quando alguém me atribuir uma tarefa",
+        "taskAssignmentNoticeBody": "Foi-lhe atribuída uma tarefa.",
         "notificationChannelsTitle": "Canais da casa",
         "notificationChannelsDescription": "Os administradores podem adicionar canais que recebem lembretes além do Web Push.",
         "notificationChannelAdd": "Adicionar canal",

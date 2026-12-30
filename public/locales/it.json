@@ -3452,6 +3452,8 @@
         "dailySummaryLabel": "Invia un riepilogo del giorno",
         "dailySummaryDescription": "Una volta al giorno, i tuoi eventi e le attività in scadenza oggi, su ogni dispositivo con le notifiche push attive. Nei giorni vuoti non arriva nulla. Il testo può comparire nella schermata di blocco.",
         "dailySummaryTimeLabel": "Ora",
+        "taskAssignmentNoticeLabel": "Avvisami quando qualcuno mi assegna un compito",
+        "taskAssignmentNoticeBody": "Ti è stato assegnato un compito.",
         "notificationChannelsTitle": "Canali della famiglia",
         "notificationChannelsDescription": "Gli amministratori possono aggiungere canali che ricevono i promemoria oltre alle Web Push.",
         "notificationChannelAdd": "Aggiungi canale",

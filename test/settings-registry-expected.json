@@ -61,6 +61,7 @@
       "tasks_default_target": "",
       "tasks_default_visibility": "all",
       "tasks_default_locked": false,
+      "task_assignment_notifications": false,
       "schedule_hidden_templates": [],
       "weather_provider": null,
       "weather_lat": null,
@@ -159,6 +160,7 @@
       "tasks_default_target": "",
       "tasks_default_visibility": "all",
       "tasks_default_locked": false,
+      "task_assignment_notifications": false,
       "schedule_hidden_templates": [],
       "weather_provider": null,
       "weather_lat": null,
@@ -362,6 +364,7 @@
       "tasks_default_target": "caldav:1|https://dav.example/c/",
       "tasks_default_visibility": "private",
       "tasks_default_locked": true,
+      "task_assignment_notifications": false,
       "schedule_hidden_templates": [
        "school",
        "university"
@@ -536,6 +539,7 @@
       "tasks_default_target": "caldav:1|https://dav.example/c/",
       "tasks_default_visibility": "assignees",
       "tasks_default_locked": true,
+      "task_assignment_notifications": false,
       "schedule_hidden_templates": [
        "school",
        "university"
@@ -716,6 +720,7 @@
       "tasks_default_target": "",
       "tasks_default_visibility": "nobody",
       "tasks_default_locked": false,
+      "task_assignment_notifications": false,
       "schedule_hidden_templates": [],
       "weather_provider": "darksky",
       "weather_lat": "north",
@@ -814,6 +819,7 @@
       "tasks_default_target": "",
       "tasks_default_visibility": "nobody",
       "tasks_default_locked": false,
+      "task_assignment_notifications": false,
       "schedule_hidden_templates": [],
       "weather_provider": "darksky",
       "weather_lat": "north",
@@ -964,6 +970,7 @@
       "tasks_default_target": "",
       "tasks_default_visibility": "all",
       "tasks_default_locked": false,
+      "task_assignment_notifications": false,
       "schedule_hidden_templates": [],
       "weather_provider": null,
       "weather_lat": "50",
@@ -1078,6 +1085,7 @@
       "tasks_default_target": "",
       "tasks_default_visibility": "all",
       "tasks_default_locked": false,
+      "task_assignment_notifications": false,
       "schedule_hidden_templates": [],
       "weather_provider": null,
       "weather_lat": "50",
@@ -1228,6 +1236,7 @@
    "tasks_default_target": "",
    "tasks_default_visibility": "all",
    "tasks_default_locked": false,
+   "task_assignment_notifications": false,
    "schedule_hidden_templates": [],
    "weather_provider": null,
    "weather_lat": null,
@@ -1311,6 +1320,7 @@
    "tasks_default_target": "",
    "tasks_default_visibility": "all",
    "tasks_default_locked": false,
+   "task_assignment_notifications": false,
    "schedule_hidden_templates": [],
    "weather_provider": null,
    "weather_lat": null,
@@ -1339,6 +1349,44 @@
   }
  },
  "put": {
+   "task_assignment_notifications true": {
+     "admin": {
+       "status": 200,
+       "rows": {
+         "task_assignment_notifications:user:admin": "1"
+       },
+       "changed": {
+         "task_assignment_notifications": true
+       }
+     },
+     "member": {
+       "status": 200,
+       "rows": {
+         "task_assignment_notifications:user:member": "1"
+       },
+       "changed": {
+         "task_assignment_notifications": true
+       }
+     }
+   },
+   "task_assignment_notifications not boolean": {
+     "admin": {
+       "status": 400,
+       "rows": {},
+       "body": {
+         "error": "task_assignment_notifications must be a boolean.",
+         "code": 400
+       }
+     },
+     "member": {
+       "status": 400,
+       "rows": {},
+       "body": {
+         "error": "task_assignment_notifications must be a boolean.",
+         "code": 400
+       }
+     }
+   },
   "empty patch": {
    "admin": {
     "status": 200,

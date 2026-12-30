@@ -3452,6 +3452,8 @@
         "dailySummaryLabel": "Günlük özet gönder",
         "dailySummaryDescription": "Günde bir kez, bugünkü etkinliklerin ve bugün bitmesi gereken görevlerin, anlık bildirimlerin açık olduğu her cihaza gelir. Boş günlerde bir şey gönderilmez. Metin kilit ekranında görünebilir.",
         "dailySummaryTimeLabel": "Saat",
+        "taskAssignmentNoticeLabel": "Birisi bana görev atadığında beni bilgilendir",
+        "taskAssignmentNoticeBody": "Size bir görev atandı.",
         "notificationChannelsTitle": "Ev kanalları",
         "notificationChannelsDescription": "Yöneticiler, Web Push'a ek olarak hatırlatıcı alan kanallar ekleyebilir.",
         "notificationChannelAdd": "Kanal ekle",

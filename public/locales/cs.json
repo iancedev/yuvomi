@@ -3563,6 +3563,8 @@
         "dailySummaryLabel": "Posílat denní přehled",
         "dailySummaryDescription": "Jednou denně vaše dnešní události a úkoly s dnešním termínem, na každé zařízení se zapnutým push. V prázdné dny nepřijde nic. Text se může zobrazit na zamčené obrazovce.",
         "dailySummaryTimeLabel": "Čas",
+        "taskAssignmentNoticeLabel": "Upozornit mě, když mi někdo přiřadí úkol",
+        "taskAssignmentNoticeBody": "Byl vám přiřazen úkol.",
         "notificationChannelsTitle": "Kanály domácnosti",
         "notificationChannelsDescription": "Správci mohou přidat kanály, které dostávají připomínky navíc k Web Push.",
         "notificationChannelAdd": "Přidat kanál",

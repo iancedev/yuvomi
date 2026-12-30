@@ -3452,6 +3452,8 @@
         "dailySummaryLabel": "发送每日摘要",
         "dailySummaryDescription": "每天一次，将你今天的日程和今天到期的任务发送到每台已开启推送的设备。没有内容的日子不会发送。文字可能会显示在锁定屏幕上。",
         "dailySummaryTimeLabel": "时间",
+        "taskAssignmentNoticeLabel": "有人给我分配任务时通知我",
+        "taskAssignmentNoticeBody": "你有一项新分配的任务。",
         "notificationChannelsTitle": "家庭频道",
         "notificationChannelsDescription": "管理员可以添加在 Web Push 之外接收提醒的通道。",
         "notificationChannelAdd": "添加频道",

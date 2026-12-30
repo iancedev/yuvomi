@@ -650,6 +650,8 @@ const PUT_CASES = [
   { name: 'tasks_default_visibility invalid', body: { tasks_default_visibility: 'nobody' } },
   { name: 'tasks_default_locked true', body: { tasks_default_locked: true } },
   { name: 'tasks_default_locked not boolean', body: { tasks_default_locked: 'x' } },
+  { name: 'task_assignment_notifications true', body: { task_assignment_notifications: true } },
+  { name: 'task_assignment_notifications not boolean', body: { task_assignment_notifications: 'x' } },
   { name: 'health_cycle_enabled_user false', body: { health_cycle_enabled_user: false } },
   { name: 'health_cycle_enabled_user not boolean', body: { health_cycle_enabled_user: 'x' } },
   { name: 'health_prevention_notify_caregivers true', body: { health_prevention_notify_caregivers: true } },
@@ -1087,8 +1089,8 @@ const SINGLE_FIELD_CASES = Object.groupBy(
 
 const catalogByField = () => new Map(settingsCatalog().map((entry) => [entry.field, entry]));
 
-test('registry: the measured fields are what this suite expects (59 PUT fields, the route views)', () => {
-  assert.equal(PUT_FIELDS.length, 59, PUT_FIELDS.join(', '));
+test('registry: the measured fields are what this suite expects (60 PUT fields, the route views)', () => {
+  assert.equal(PUT_FIELDS.length, 60, PUT_FIELDS.join(', '));
   for (const field of PUT_FIELDS) assert.ok(SINGLE_FIELD_CASES[field]?.length, `a single-field case for ${field}`);
   for (const view of ROUTE_VIEWS) assert.ok(GET_FIELDS.includes(view), view);
 });

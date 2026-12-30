@@ -1137,3 +1137,21 @@ test('tasks_default_locked: 400 fuer nicht-boolean', async () => {
   const r = await put({ tasks_default_locked: 'true' });
   assert.equal(r.status, 400);
 });
+
+test('CORE-006: task assignment notifications are opt-in and personal', async () => {
+  const key = 'task_assignment_notifications';
+  const user = { role: 'member', userId: 2 };
+  try {
+    assert.equal((await get(user)).body.data[key], false);
+    const enabled = await put({ [key]: true }, user);
+    assert.equal(enabled.status, 200);
+    assert.equal(enabled.body.data[key], true);
+    assert.equal((await get(user)).body.data[key], true);
+    assert.equal((await get({ role: 'member', userId: 3 })).body.data[key], false);
+    assert.equal((await put({ [key]: 'true' }, user)).status, 400);
+    assert.equal((await get(user)).body.data[key], true);
+    assert.equal((await put({ [key]: false }, user)).body.data[key], false);
+  } finally {
+    cfgDelete(`${key}:user:2`);
+  }
+});

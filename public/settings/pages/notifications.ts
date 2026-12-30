@@ -156,6 +156,7 @@ function renderPage(container: HTMLElement, user: SettingsUser | null | undefine
       </div>
     </section>
     <section class="settings-section" id="daily-summary-section"></section>
+    <section class="settings-section" id="task-assignment-notice-section"></section>
     <section class="settings-section" id="notification-channels-section"></section>
   `);
   renderChannelShell(container, user);
@@ -501,11 +502,54 @@ async function setupChannelControls(container: HTMLElement, user: SettingsUser |
   }
 }
 
+async function setupTaskAssignmentNotice(section: HTMLElement): Promise<void> {
+  draw(section, html`
+    <h2 class="settings-section__title">${t('nav.tasks')}</h2>
+    <div class="row-carrier settings-group">
+      ${settingSwitchRowTemplate({
+        label: t('settings.taskAssignmentNoticeLabel'),
+        disabled: true,
+        attrs: { id: 'task-assignment-notice-toggle', 'aria-describedby': 'task-assignment-notice-error' },
+      })}
+    </div>
+    <p class="form-error settings-group__footer" id="task-assignment-notice-error" role="alert" hidden></p>
+  `);
+  const toggle = section.querySelector<HTMLInputElement>('#task-assignment-notice-toggle')!;
+  const error = section.querySelector<HTMLElement>('#task-assignment-notice-error')!;
+  let saved: boolean;
+  const fail = (err: unknown) => {
+    error.textContent = errorSentence(err);
+    error.hidden = false;
+  };
+  try {
+    saved = (await api.get('/preferences')).data.task_assignment_notifications === true;
+  } catch (err) {
+    fail(err);
+    return;
+  }
+  toggle.checked = saved;
+  toggle.disabled = false;
+  toggle.addEventListener('change', async () => {
+    toggle.disabled = true;
+    error.hidden = true;
+    try {
+      saved = (await api.put('/preferences', { task_assignment_notifications: toggle.checked }))
+        .data.task_assignment_notifications === true;
+    } catch (err) {
+      fail(err);
+    } finally {
+      toggle.checked = saved;
+      toggle.disabled = false;
+    }
+  });
+}
+
 export async function render(container: HTMLElement, { user }: SettingsRenderParams = {}) {
   try {
     renderPage(container, user);
     await Promise.all([
       setupDailySummary(container.querySelector<HTMLElement>('#daily-summary-section')!),
+      setupTaskAssignmentNotice(container.querySelector<HTMLElement>('#task-assignment-notice-section')!),
       setupChannelControls(container, user),
     ]);
 

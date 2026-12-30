@@ -3452,6 +3452,8 @@
         "dailySummaryLabel": "Napi összefoglaló küldése",
         "dailySummaryDescription": "Naponta egyszer a mai eseményeid és a ma esedékes feladatok, minden olyan eszközre, amelyen be van kapcsolva a push. Üres napokon nem érkezik semmi. A szöveg megjelenhet a zárolási képernyőn.",
         "dailySummaryTimeLabel": "Idő",
+        "taskAssignmentNoticeLabel": "Értesítést kérek, ha valaki feladatot rendel hozzám",
+        "taskAssignmentNoticeBody": "Egy feladatot rendeltek hozzád.",
         "notificationChannelsTitle": "Háztartási csatornák",
         "notificationChannelsDescription": "Az adminok olyan csatornákat adhatnak hozzá, amelyek a Web Push mellett kapják az emlékeztetőket.",
         "notificationChannelAdd": "Csatorna hozzáadása",
