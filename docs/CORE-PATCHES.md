@@ -5,6 +5,8 @@ fork, not private deployment configuration or chat history.
 
 ## Baselines
 
+- **CORE-006 candidate, CI pending:** `e51725bc6306c94b7d01e877112448c31b4362e3` on the existing integration branch, on the same audited upstream `bfb2b1c6bc134e51504c9a00fc182943c26fae4a`. [Candidate diff](https://github.com/iancedev/yuvomi/compare/4a68b168228e6a41900bb80c567a91bd5b8283e0...e51725bc6306c94b7d01e877112448c31b4362e3): 55 new local paths, 91 total versus upstream. [Compatibility workflow pin and gates](https://github.com/iancedev/yuvomi-household-presence/commit/e07928bec9a91144922c4e4b69a2a07bf1d76883). Scanner and Presence pins unchanged. Not yet a verified candidate or a production release.
+
 - Current integration port (CI passed): `4a68b168228e6a41900bb80c567a91bd5b8283e0`, upstream `bfb2b1c6bc134e51504c9a00fc182943c26fae4a` (2.104.0), on the existing integration branch. [Audited diff](https://github.com/iancedev/yuvomi/compare/bfb2b1c6bc134e51504c9a00fc182943c26fae4a...4a68b168228e6a41900bb80c567a91bd5b8283e0): exactly the same 36 local paths. All 39 upstream commits since the prior base retained; five overlapping paths (calendar sidebar, state, toolbar, dashboard schema and route) merged cleanly and reviewed. [Combined CI](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52642307844) passed all gates, including the expanded OAuth/MCP/security and mobile suite, native coexistence smoke, and packaging. [Publication](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52643656837) passed; immutable post-release main candidate `ghcr.io/iancedev/yuvomi-household-presence@sha256:9a9d8d57f05f325cb91ab1149acc9a19f183fad96986ad4858ae005adc5bb0ca`. Staging and operator approval remain required before production.
 - Separately, upstream release 2.104.0 at `37b00452f51a1b501532c9cfac5f70abe2967ea6` passed [combined CI](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52505558067) and [publication](https://github.com/iancedev/yuvomi-household-presence/actions/runs/52506847119). Published candidate `ghcr.io/iancedev/yuvomi-household-presence@sha256:2e8c70c407e19c50ae6858a5468a0b8813c7779614ba699bc58c4c8e28dad201`; not proof of deployment. Prefer tagged upstream releases for production unless a specific later fix is approved.
 - Upstream: [ulsklyc/yuvomi](https://github.com/ulsklyc/yuvomi).
@@ -25,7 +27,7 @@ Never substitute a branch name or floating tag for a verified revision.
 
 ## Active local patches
 
-The five entries below cover 35 changed paths in the audited diff; the remaining path is the root `AGENTS.md` registry pointer.
+CORE-001–005 cover 35 changed paths in the last CI-passed audit; the remaining path is the root `AGENTS.md` registry pointer. CORE-006 adds 55 paths to the pending candidate (91 total against upstream).
 An entry may span more than one extension; preserve its generic behavior.
 No entry is asserted to be accepted upstream unless an upstream commit/PR
 is recorded.
@@ -198,6 +200,26 @@ Contracts:
 - Upstream disposition: generic fix proposed locally; no upstream PR or
   acceptance recorded.
 
+### CORE-006 — Personal task and calendar assignment/update Web Push (candidate, verification pending)
+
+Introduced by `344b4cd5095da6b8770fdcd44dfcf79bff94ba09`; extended to calendar and meaningful updates by `e51725bc6306c94b7d01e877112448c31b4362e3`. The native task and event CRUD transactions are the authoritative assignment writers; a module-only solution cannot observe all of them safely. No database migration or new dependency.
+
+Files (55):
+- `server/services/assignment-notices.js`, `server/services/notifications.js`
+- `server/routes/tasks/crud.ts`, `server/routes/calendar/crud/events.ts`, `server/routes/calendar/crud/occurrences.ts`
+- `server/settings/registry.ts`, `public/settings/pages/notifications.ts`
+- All 28 `public/locales/*.json` files (three translated strings).
+- `test/test-tasks-routes.js`, `test/test-calendar-routes.js`, `test/test-preferences-routes.js`, `test/test-settings-registry.js`, `test/preferences-answers-expected.js`, `test/settings-registry-expected.json`.
+- Seven HTML and seven computed-style notification sheet golden fixtures under `test/fixtures/page-{golden,computed-style}/settings-personal-notifications/`.
+
+Contracts:
+- Opt-in independently per member for Tasks and Calendar via native personal preferences `task_assignment_notifications` and `calendar_assignment_notifications` (both default false, stored in `sync_config` under the normal personal keys). Individual devices still require native Web Push permission/subscription.
+- For manual native create and edit, notify only newly added assignees or those who remain assigned when substantive fields change; never the actor, removed assignees, or an unchanged/cosmetic save. New assignment takes precedence over an edit notice. Task changes: title, description, start/due date and time, priority, recurrence rule, visibility. Event changes: title, description, start/end, all-day, location, recurrence rule, visibility. Include single occurrence and following-series edit routes; no automatic inbound sync fanout, task completion, deletion or reminder changes.
+- After commit/response, best effort; check current assignment, native row visibility (including task parent / event subscription), active household membership, module enablement and receive permission. Use only native Web Push (no household or personal external channels). No element title, notes, location or time in the lock-screen text; native deep link opens the element. Do not retry the write because delivery failed. Existing reminder delivery is untouched, including default behavior of the shared personal notice sender.
+- Presence declarations are self-assigned and do not produce these notices when registered or edited by their own author.
+- Local isolated mocked delivery/selection checks and syntax checks passed. Native route, preference registry, reward notices, push, localization, notification sheet golden fixtures and both extension regressions are mandatory CI gates; candidate status remains pending until actual CI and staged devices pass.
+- Upstream disposition: no native equivalent was found in the audited assignment CRUD routes; check task and event write paths, personal settings and native Web Push on every upstream review. Retire only once native behavioral/security parity is tested; if upstream partly implements this feature, remove the overlapping behavior, not the remaining controls. The locale edits may cause conservative path-overlap blocks during upstream updates; review key-level merge and semantic parity rather than blindly cherry-picking. Revert CORE-006 as a unit (both commits in reverse order) if necessary; existing preference rows are harmless when not consumed.
+
 ## Boundary: features that live in the independent extension, not core
 
 Household Presence's own absence declaration model, slot selection,
@@ -272,9 +294,7 @@ As of 2026-12-30, no equivalent to retire has been demonstrated.
   changes; retire hooks independently if upstream implements them.
 - CORE-004/005: watch native calendar deep links/source selection and dashboard
   feed filters; verify URL-only scoping and ordinary timeline behavior.
-- For future immediate task-assignment notifications, check the native task
-  create/update path, personal push delivery and notification preferences
-  before adding or porting any patch. No notification patch is active yet.
+- CORE-006: watch upstream task and calendar assignment/update notifications, their per-user opt-ins, recurrence writes and native delivery permissions. Verify parity before removing the local patch or advancing the compatibility pin.
 
 ## Audit commands
 
